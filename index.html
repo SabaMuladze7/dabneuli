@@ -543,7 +543,7 @@ V.simulator=()=>{
  <section class="card yel s6"><h3>${ic('bulb')} რა შეიძლებოდა სხვაგვარად</h3><ul>${r.imp.map(t=>`<li>${t}</li>`).join('')||'<li>ყველა დავალებაში საუკეთესო გზა აირჩიე. სცადე სხვა სცენარიც!</li>'}</ul></section>
  <section class="card s12"><h3>შენი პასუხები</h3><div class="list">${s.list.map((it,i)=>{const o=it.t.o[s.ans[i]];return `<div class="li" style="align-items:flex-start"><span class="badge ${o[1]===2?'mint':o[1]===1?'yel':'pink'}" style="font-weight:900">${i+1}</span><div class="grow"><strong>${it.t.q}</strong><div style="font-size:15px">${o[0]}</div>${s.com[i]?`<div class="mut" style="font-size:14px;margin-top:4px">შენი კომენტარი: „${esc(s.com[i])}“</div>`:''}</div></div>`}).join('')}</div>
  <div class="row" style="margin-top:20px"><button class="btn pri" data-act="again">სხვა სცენარის ცდა ${ic('arrow')}</button><button class="btn" data-act="simHome">სხვა პროფესია</button><a href="#mentors" data-go="mentors" class="btn">${ic('users')} ჰკითხე მენტორს</a></div></section>
- </div><p class="demo">უკუკავშირი სადემონსტრაციოა და არ წარმოადგენს მეცნიერულად ვალიდირებულ შეფასებას.</p></div>`;
+ </div></div>`;
 };
 const t0=(s,j)=>s.list[j].t.o[s.ans[j]][1];
 const rndSc=(id,not)=>{const n=prof(id).sc.length;let k;do{k=Math.floor(Math.random()*n)}while(n>1&&k===not);return k};
