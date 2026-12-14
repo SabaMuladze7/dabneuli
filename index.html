@@ -670,6 +670,7 @@ $('#landLect').innerHTML=`<div class="list">${LE.map(l=>`<div class="row" style=
 const GOOGLE_CLIENT_ID='279966716475-shjda9noropoce6jrrkhj32lslk0qhla.apps.googleusercontent.com';
 const GKEY='dabneuli_google_user', meEl=$('.top .me'), meOrig=meEl.innerHTML;
 let gUser=null; try{gUser=JSON.parse(localStorage.getItem(GKEY)||'null')}catch(e){}
+if(!gUser)meEl.style.display='none';
 const gReady=()=>!!(window.google&&google.accounts&&google.accounts.id);
 const gConfigured=()=>!GOOGLE_CLIENT_ID.startsWith('PASTE_');
 function parseJwt(t){const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')))}
@@ -681,6 +682,7 @@ function googleSignOut(){gUser=null;try{localStorage.removeItem(GKEY)}catch(e){}
 function renderGoogle(){
  const boxes=[$('#gauth'),$('#gauth2')];
  if(gUser){
+  meEl.style.display='';
   meEl.innerHTML=`<span class="avm">${gUser.picture?`<img src="${esc(gUser.picture)}" alt="" referrerpolicy="no-referrer">`:esc((gUser.given||'?')[0])}</span><span>${esc(gUser.given)}</span>`;
   boxes[0].innerHTML=matchMedia('(min-width:1061px)').matches
    ?`<button class="btn sm" data-act="gout" aria-label="გასვლა" title="გასვლა" style="padding:0;width:44px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg></button>`
@@ -688,7 +690,7 @@ function renderGoogle(){
   boxes[1].innerHTML=`<div style="font-size:15px"><strong>${esc(gUser.name)}</strong><div class="mut" style="font-size:13px">${esc(gUser.email)}</div></div><button class="btn sm" data-act="gout">გასვლა</button>`;
   return;
  }
- meEl.innerHTML=meOrig;
+ meEl.innerHTML=meOrig; meEl.style.display='none';
  if(!gConfigured()||!gReady()){boxes.forEach(b=>b.innerHTML=`<button class="btn sm" data-act="gsetup">Google-ით შესვლა</button>`);return}
  const wide=matchMedia('(min-width:1061px)').matches; // where the menu bar is visible, use Google's compact icon button
  boxes.forEach((b,i)=>{b.innerHTML='';const d=document.createElement('div');b.appendChild(d);google.accounts.id.renderButton(d,!i&&wide?{type:'icon',theme:'outline',size:'large',shape:'circle'}:{type:'standard',theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:'ka',width:i?260:undefined})});
