@@ -488,7 +488,7 @@ function radar(sk,{prev=null,big=true}={}){
 const meter=(v,cls='')=>`<div class="meter ${cls}" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div>`;
 const EMPTY_SK=`<p class="mut" style="font-size:15px">უნარების რუკა პირველი სიმულაციის შემდეგ გამოჩნდება.</p><a href="#simulator" data-go="simulator" class="btn sm pri">${ic('sim')} სიმულაციის დაწყება</a>`;
 const EMPTY_REC='<p class="mut" style="font-size:15px">რეკომენდაციები გამოჩნდება, როცა პირველ სიმულაციას გაივლი.</p>';
-const demo='<p class="demo">პროტოტიპი: სახელები, შედეგები და მენტორები გამოგონილი, სადემონსტრაციო მონაცემებია.</p>';
+const demo='';
 function lectRow(l){const m=men(l.m),on=S.reg.has(l.id);return `<div class="lect"><div class="dt">${l.d}<small>${l.mo} · ${l.tm}</small></div><div class="grow"><strong>${l.t}</strong><div class="mut" style="font-size:14px">${m.n} · ${m.r}</div></div><button class="btn sm ${on?'':'y'}" data-act="reg" data-arg="${l.id}" aria-pressed="${on}">${on?ic('check')+' დარეგისტრირებული':'რეგისტრაცია'}</button></div>`}
 function mentorCard(m){const p=prof(m.p);return `<article class="card mc">${avatar(m)}<div><h3 style="margin:6px 0 2px">${m.n}</h3><span class="chip ${p.c}" style="font-size:13px">${ic(p.i,'width:16px;height:16px')} ${m.r}</span></div><p class="mut" style="margin:6px 0 0;font-size:15px">${m.b}</p><div class="tags">${m.tags.map(t=>`<span class="chip">${t}</span>`).join('')}</div><a class="btn sm" href="#mentor-${m.id}" data-go="mentor-${m.id}">პროფილის ნახვა ${ic('arrow')}</a></article>`}
 
@@ -561,8 +561,7 @@ V.skills=()=>{
  <section class="s4" style="display:grid;gap:18px;align-content:start"><div class="card yel"><h3>საერთო ინდექსი</h3><div class="ringbox">${ring(Math.round(SK.reduce((a,s)=>a+S.skills[s.id],0)/5),'#282828')}<div style="font-size:15px">ხუთივე უნარის საშუალო მაჩვენებელი</div></div></div><div class="card"><h3>გავლილი სიმულაციები</h3><div class="list">${Object.entries(S.done).map(([id,d])=>`<div class="row" style="justify-content:space-between"><span>${prof(id).n}</span><b>${d.s}%</b></div>`).join('')}</div><a href="#simulator" data-go="simulator" class="btn sm" style="margin-top:14px">ახალი სიმულაცია</a></div></section></div>`;
  else if(t==='grow')body=`<div class="bento">${[...weak,...str].map((s,i)=>`<section class="card ${i<2?'yel':''} s6"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${s.n}</h3>${i<2?'<span class="chip">პრიორიტეტი</span>':'<span class="chip">შენარჩუნება</span>'}</div><p class="mut" style="margin:8px 0 12px;font-size:15px">${s.d}</p><div class="list">${s.a.map(a=>`<div class="li">${ic('bulb')}<span>${a}</span></div>`).join('')}</div></section>`).join('')}</div>`;
  return `<div class="wrap page"><div class="ph"><div><h1>უნარების პროფილი</h1><p class="mut">შენი პროფილი ივსება ყოველი სიმულაციის შემდეგ. აქ ხედავ ძლიერ მხარეებს, ქულებს და განვითარების გზებს.</p></div><span class="chip pink">${ic('lock','width:16px;height:16px')} ხედავ მხოლოდ შენ</span></div>
- <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${t===k}" data-act="tab" data-arg="${k}">${l}</button>`).join('')}</div>${body}
- <div class="warn">${ic('bulb')}<span>ეს სადემონსტრაციო შედეგებია, რომლებიც სიმულაციებში შენს არჩევანს ეფუძნება. ისინი არ არის მეცნიერულად ვალიდირებული ტესტი — გამოიყენე როგორც საფიქრალი და არა როგორც საბოლოო განაჩენი.</span></div></div>`;
+ <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${t===k}" data-act="tab" data-arg="${k}">${l}</button>`).join('')}</div>${body}</div>`;
 };
 
 V.mentors=()=>{
