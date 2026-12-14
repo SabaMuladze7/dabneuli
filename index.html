@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>დაბნეული — კარიერის აღმოჩენის პლატფორმა</title>
+<meta name="claude:search" content="Interactive front-end prototype of a Georgian-language career discovery platform for high school students. Visitors move between a landing page, a student dashboard, a career simulator with branching multiple-choice tasks for three professions, a skill profile with a radar chart, and a mentor directory with profiles and lecture sign-ups. Styled as a bento-grid layout with soft neo-brutalist cards in cream, mint, yellow and pink.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFF9EF,#1b1a18);--card:light-dark(#fff,#272522);--ink:light-dark(#282828,#f6efe2);--line:light-dark(#282828,#d8cfbf);--sh:light-dark(#282828,#000);--mut:light-dark(#5f5b55,#b8b0a2);--soft:light-dark(#f3ecdf,#33302b);--mint:#B8E5CF;--yel:#F4B942;--pink:#F4B9C8;--ch:#282828;--r:22px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Georgian",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.15;margin:0 0 .45em;font-weight:800}h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:20px}p{margin:0 0 1em}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);box-shadow:4px 4px 0 var(--sh);padding:24px}
+.mint,.yel,.pink{color:var(--ch)}.mint{background:var(--mint)}.yel{background:var(--yel)}.pink{background:var(--pink)}.mint .mut,.yel .mut,.pink .mut,.mint .note,.yel .note,.pink .note{color:#4b4842}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--sh);transition:transform .15s,box-shadow .15s;text-decoration:none}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--sh)}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--sh)}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.y{background:var(--yel);color:var(--ch)}.btn.sm{min-height:44px;padding:6px 16px;font-size:15px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border:2px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;background:var(--card);color:var(--ink)}.mint .chip,.yel .chip,.pink .chip{background:#fff;color:var(--ch);border-color:var(--ch)}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mut{color:var(--mut)}.note{font-size:13px;color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:1/-1}
+@media(max-width:980px){.bento{grid-template-columns:repeat(6,minmax(0,1fr))}.s3{grid-column:span 3}.s4,.s5,.s6,.s7,.s8{grid-column:1/-1}.t3{grid-column:span 3}}
+@media(max-width:620px){.bento>*{grid-column:1/-1!important}.card{padding:20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* Google sign-in (showcase only) */
+.gauth{display:flex;align-items:center;gap:8px;min-height:44px}
+.gauth2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0 10px;border-bottom:2px dashed var(--soft)}
+.gauth2:empty,.gauth:empty{display:none}
+.me .avm img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.me .avm{overflow:hidden}
+@media(max-width:560px){.top .gauth{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></symbol>
+<symbol id="i-arch" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></symbol>
+<symbol id="i-mkt" viewBox="0 0 24 24"><path d="M3 10v4h3l8 5V5L6 10z"/><path d="M18 9a4 4 0 0 1 0 6M20.5 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-sim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-skill" viewBox="0 0 24 24"><path d="M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z"/><path d="M12 8l3.8 2.8-1.4 4.4H9.6l-1.4-4.4z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3-5.6 6.5-5.6s6 2 6.5 5.6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6 0 4.2 1.6 4.6 4.3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6.5z"/></symbol>
+</svg>
+
+<style>
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;min-height:70px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;text-decoration:none}
+.logo svg{width:40px;height:40px}
+.top .logo img{display:block;height:48px;width:auto;border-radius:12px;border:2px solid var(--line);box-shadow:3px 3px 0 var(--sh)}
+@media(max-width:560px){.top .logo img{height:40px;border-radius:10px}}
+.nav{display:flex;gap:4px;margin-inline-start:auto}
+.nav a{padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;border:2px solid transparent}
+.nav a:hover{border-color:var(--line)}.nav a[aria-current]{background:var(--yel);color:var(--ch);border-color:var(--line)}
+.me{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:15px}
+.avm{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pink);color:var(--ch);border:2px solid var(--line);font-weight:800}
+.ham{display:none;padding:0;width:48px;min-height:48px}
+@media(max-width:1060px){.nav,.me span:last-child{display:none}.me{margin-inline-start:auto}.ham{display:inline-flex}}
+.drawer{position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.45);display:none}
+.drawer.open{display:block}
+.drawer nav{position:absolute;top:12px;right:12px;left:12px;max-width:420px;margin-inline-start:auto;display:grid;gap:8px}
+.drawer nav a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;text-decoration:none;font-weight:700;border:2px solid transparent}
+.drawer nav a[aria-current]{background:var(--yel);color:var(--ch);border-color:var(--line)}
+.tabbar{display:none}
+@media(max-width:760px){
+.tabbar{position:fixed;z-index:40;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:3px 3px 0 var(--sh);padding:6px}
+.tabbar a{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:14px;text-decoration:none;font-size:11.5px;font-weight:700;min-height:48px;text-align:center;line-height:1.2}
+.tabbar a[aria-current]{background:var(--yel);color:var(--ch)}
+body{padding-bottom:92px}}
+</style>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="#home" data-go="home" aria-label="დაბნეული — მთავარი"><img src="logo.png" alt="დაბნეული" width="580" height="128"></a>
+<nav class="nav" aria-label="მთავარი მენიუ">
+<a href="#home" data-go="home">მთავარი</a><a href="#dashboard" data-go="dashboard">ჩემი სივრცე</a><a href="#simulator" data-go="simulator">სიმულატორი</a><a href="#skills" data-go="skills">უნარების პროფილი</a><a href="#mentors" data-go="mentors">მენტორები</a>
+</nav>
+<a class="me" href="#dashboard" data-go="dashboard"><span class="avm">მ</span><span>მარიამი</span></a>
+<div class="gauth" id="gauth"></div>
+<button class="btn ham" data-act="menu" aria-label="მენიუს გახსნა"><svg class="ic"><use href="#i-menu"/></svg></button>
+</div></header>
+<div class="drawer" id="drawer" data-act="closeMenu"><nav class="card" aria-label="მობილური მენიუ">
+<div class="row" style="justify-content:space-between"><strong>მენიუ</strong><button class="btn sm" data-act="closeMenu" aria-label="დახურვა"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<div class="gauth2" id="gauth2"></div>
+<a href="#home" data-go="home"><svg class="ic"><use href="#i-star"/></svg>მთავარი</a>
+<a href="#dashboard" data-go="dashboard"><svg class="ic"><use href="#i-grid"/></svg>ჩემი სივრცე</a>
+<a href="#simulator" data-go="simulator"><svg class="ic"><use href="#i-sim"/></svg>კარიერის სიმულატორი</a>
+<a href="#skills" data-go="skills"><svg class="ic"><use href="#i-skill"/></svg>უნარების პროფილი</a>
+<a href="#mentors" data-go="mentors"><svg class="ic"><use href="#i-users"/></svg>მენტორები</a>
+<a href="#lecture" data-go="lecture"><svg class="ic"><use href="#i-video"/></svg>ლექციის ოთახი</a>
+</nav></div>
+
+<!-- ============ LANDING ============ -->
+<style>
+.hero{padding:34px 0 20px}
+.hero h1{font-size:clamp(40px,6vw,74px);line-height:1.04;font-weight:900;margin:14px 0 18px}
+.hero .lead{font-size:clamp(17px,1.6vw,19px);max-width:34em}
+.herocard{display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,4vw,48px)}
+.illo{padding:0;overflow:hidden;display:flex;align-items:center;min-height:360px}
+.illo svg{width:100%;height:auto;display:block}
+.stat{display:flex;gap:14px;align-items:center;padding:18px 20px}
+.stat b{font-size:30px;line-height:1;font-weight:900}
+.sec{padding:56px 0 8px}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:24px}
+.sec-h p{max-width:34em;margin:0}
+.feat{display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s}
+.feat:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--sh)}
+.badge{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.mint .badge,.yel .badge,.pink .badge{background:#fff;color:var(--ch);border-color:var(--ch)}
+.badge .ic{width:28px;height:28px}.badge.mint{background:var(--mint)}.badge.yel{background:var(--yel)}.badge.pink{background:var(--pink)}.badge.mint,.badge.yel,.badge.pink{color:var(--ch)}
+.prof{display:flex;flex-direction:column}
+.prof ul{padding-inline-start:20px;margin:0 0 16px}.prof .btn{margin-top:auto;align-self:flex-start}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{position:relative}
+.step .n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:900;font-size:20px;margin-bottom:14px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.avrow{display:flex}.avrow svg{width:72px;height:72px;margin-inline-end:-14px;border-radius:50%;border:2px solid var(--ch);background:#fff}
+.final{background:var(--ch);color:#FFF9EF;border-color:var(--ch);text-align:center;padding:clamp(36px,6vw,72px) 24px}
+.final h2{font-size:clamp(32px,5vw,56px);color:var(--yel)}
+.final .btn{border-color:#FFF9EF;box-shadow:3px 3px 0 #FFF9EF}
+footer{margin-top:56px;border-top:2px solid var(--line);padding:30px 0}
+.foot{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+.foot nav{display:flex;flex-wrap:wrap;gap:16px}.foot nav a{text-decoration:none;font-weight:600}
+</style>
+<main id="home" class="view">
+<section class="hero"><div class="wrap bento">
+  <div class="card herocard s7">
+    <span class="chip" style="align-self:flex-start">9–12 კლასის მოსწავლეებისთვის</span>
+    <h1>„დაიკარგე, რათა იპოვო“</h1>
+    <p class="lead">„დაბნეული“ პროფესიის არჩევაში გეხმარება: ჯერ სიმულაციაში გამოცდი პროფესიას, შემდეგ ნახავ საკუთარ ძლიერ მხარეებს და ბოლოს რეალურ პროფესიონალს დაუსვამ კითხვებს.</p>
+    <div class="row"><a href="#dashboard" data-go="dashboard" class="btn pri">დაიწყე აღმოჩენა <svg class="ic"><use href="#i-arrow"/></svg></a><button class="btn" data-act="scroll" data-arg="how">როგორ მუშაობს</button></div>
+  </div>
+  <div class="card mint illo s5" aria-hidden="true">
+<svg viewBox="0 0 520 460">
+ <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#282828" opacity=".18"/></pattern></defs>
+ <rect width="520" height="460" fill="url(#dots)"/>
+ <path d="M70 120 C 150 40, 230 150, 160 170 S 60 130, 130 90 S 290 70, 255 160 S 140 240, 190 200 S 320 140, 305 225 S 215 290, 255 262" fill="none" stroke="#282828" stroke-width="5" stroke-linecap="round"/>
+ <path d="M255 262 C 310 230, 340 320, 395 345 S 445 370, 452 372" fill="none" stroke="#282828" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14"/>
+ <circle cx="70" cy="120" r="12" fill="#F4B9C8" stroke="#282828" stroke-width="3"/>
+ <g transform="translate(26 58) rotate(-4)"><rect width="98" height="34" rx="17" fill="#fff" stroke="#282828" stroke-width="2.5"/><text x="49" y="22.5" text-anchor="middle" font-size="15" font-weight="700" fill="#282828">შენ აქ ხარ</text></g>
+ <line x1="456" y1="300" x2="456" y2="392" stroke="#282828" stroke-width="5" stroke-linecap="round"/>
+ <path d="M458 302 L 506 318 L 458 336 Z" fill="#F4B942" stroke="#282828" stroke-width="3" stroke-linejoin="round"/>
+ <ellipse cx="456" cy="394" rx="26" ry="7" fill="#282828" opacity=".18"/>
+ <g transform="translate(372 404) rotate(3)"><rect width="116" height="34" rx="17" fill="#282828"/><text x="58" y="22.5" text-anchor="middle" font-size="15" font-weight="700" fill="#FFF9EF">შენი გზა</text></g>
+ <g transform="translate(318 46) rotate(6)"><rect width="168" height="52" rx="14" fill="#F4B942" stroke="#282828" stroke-width="2.5"/><rect x="5" y="5" width="168" height="52" rx="14" fill="none" stroke="#282828" stroke-width="2.5" opacity=".0"/><g transform="translate(14 14)" fill="none" stroke="#282828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></g><text x="48" y="32" font-size="16" font-weight="800" fill="#282828">პროგრამისტი</text></g>
+ <g transform="translate(22 268) rotate(-7)"><rect width="168" height="52" rx="14" fill="#F4B9C8" stroke="#282828" stroke-width="2.5"/><g transform="translate(14 14)" fill="none" stroke="#282828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/></g><text x="48" y="32" font-size="16" font-weight="800" fill="#282828">არქიტექტორი</text></g>
+ <g transform="translate(70 372) rotate(4)"><rect width="176" height="52" rx="14" fill="#fff" stroke="#282828" stroke-width="2.5"/><g transform="translate(14 14)" fill="none" stroke="#282828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h3l8 5V5L6 10zM18 9a4 4 0 0 1 0 6"/></g><text x="48" y="32" font-size="16" font-weight="800" fill="#282828">მარკეტოლოგი</text></g>
+ <g fill="#282828"><path d="M395 150l5 11 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z"/><circle cx="120" cy="215" r="5"/><circle cx="360" cy="270" r="4"/></g>
+</svg>
+  </div>
+  <div class="card stat s4"><b>3</b><span>პროფესია სასტარტოდ: პროგრამისტი, არქიტექტორი, მარკეტოლოგი</span></div>
+  <div class="card stat yel s4"><b>5</b><span>უნარი შენს რუკაზე — ლოგიკიდან კომუნიკაციამდე</span></div>
+  <div class="card stat pink s4"><svg class="ic" style="width:30px;height:30px"><use href="#i-lock"/></svg><span>კითხვები მენტორებს ანონიმურია, შედეგებს მხოლოდ შენ ხედავ</span></div>
+</div></section>
+
+<section class="sec" id="features"><div class="wrap">
+  <div class="sec-h"><h2>ჯერ სცადე, მერე აირჩიე</h2><p class="mut">პროფესიას ხშირად მხოლოდ სახელით ვირჩევთ. „დაბნეულში“ ჯერ გამოცდი, რას აკეთებს ამ პროფესიის ადამიანი ყოველდღიურად.</p></div>
+  <div class="bento">
+    <a href="#simulator" data-go="simulator" class="card feat yel s4" style="text-decoration:none"><span class="badge"><svg class="ic"><use href="#i-sim"/></svg></span><h3>AI კარიერის სიმულატორი</h3><p>გაიარე რეალისტური სამუშაო სიტუაციები: მიიღე გადაწყვეტილებები და ნახე, სად მიგიყვანს შენი არჩევანი.</p><strong class="row" style="margin-top:auto">სიმულაციის ცდა <svg class="ic"><use href="#i-arrow"/></svg></strong></a>
+    <a href="#skills" data-go="skills" class="card feat mint s4" style="text-decoration:none"><span class="badge"><svg class="ic"><use href="#i-skill"/></svg></span><h3>უნარების პროფილი</h3><p>სიმულაციების შედეგებით ნახავ, რომელი უნარებია შენი ძლიერი მხარე და რისი განვითარება ღირს.</p><strong class="row" style="margin-top:auto">პროფილის ნახვა <svg class="ic"><use href="#i-arrow"/></svg></strong></a>
+    <a href="#mentors" data-go="mentors" class="card feat pink s4" style="text-decoration:none"><span class="badge"><svg class="ic"><use href="#i-users"/></svg></span><h3>პროფესიონალი მენტორები</h3><p>დაუსვი ანონიმური კითხვა და დაესწარი ონლაინ ლექციებს იმ სფეროს სპეციალისტებთან, რომელიც გაინტერესებს.</p><strong class="row" style="margin-top:auto">მენტორების ნახვა <svg class="ic"><use href="#i-arrow"/></svg></strong></a>
+  </div>
+</div></section>
+
+<section class="sec" id="profs"><div class="wrap">
+  <div class="sec-h"><h2>დაიწყე სამი პროფესიით</h2><p class="mut">თითოეულს აქვს სამი სცენარი და 10 დავალება — ყოველ ჯერზე სხვა თანმიმდევრობით. ახალი პროფესიები მალე დაემატება.</p></div>
+  <div class="bento" id="landProfs"></div>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap">
+  <div class="sec-h"><h2>ოთხი ნაბიჯი დაბნეულობიდან არჩევანამდე</h2></div>
+  <div class="steps">
+    <div class="card step"><div class="n">1</div><h3>აირჩიე პროფესია</h3><p class="mut">დაიწყე იმით, რაც გაინტერესებს — ან იმით, რაზეც არასდროს გიფიქრია.</p></div>
+    <div class="card step yel"><div class="n">2</div><h3>გაიარე სიმულაცია</h3><p class="mut">10 მოკლე დავალება რეალური სიტუაციებიდან. ყოველი პასუხის შემდეგ მაშინვე მიიღებ უკუკავშირს.</p></div>
+    <div class="card step mint"><div class="n">3</div><h3>ნახე შენი უნარები</h3><p class="mut">რადარ-დიაგრამა აჩვენებს ძლიერ მხარეებს და იმას, რისი განვითარებაც ღირს.</p></div>
+    <div class="card step pink"><div class="n">4</div><h3>ესაუბრე მენტორს</h3><p class="mut">დაუსვი ანონიმური კითხვა ან დაესწარი ონლაინ ლექციას.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap bento">
+  <div class="card s7" style="display:flex;flex-direction:column;justify-content:center">
+    <h2>რეალური ადამიანები, გულწრფელი პასუხები</h2>
+    <p class="mut" style="font-size:17px">მენტორები ჰყვებიან, როგორ გამოიყურება მათი სამუშაო დღე, რა უნდა ისწავლო და საიდან დაიწყო. ლექციის დროს ჩატს ასისტენტი ადევნებს თვალს, რომ საუბარი უსაფრთხო და სასიამოვნო იყოს.</p>
+    <div class="row"><a href="#mentors" data-go="mentors" class="btn pri">მენტორების გაცნობა <svg class="ic"><use href="#i-arrow"/></svg></a><a href="#lecture" data-go="lecture" class="btn">ლექციის ოთახი</a></div>
+  </div>
+  <div class="card yel s5"><div class="avrow" id="landAv" style="margin-bottom:18px"></div><h3>ყოველ კვირა ახალი ონლაინ ლექცია</h3><div id="landLect"></div></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="card final"><h2>„დაიკარგე, რათა იპოვო“</h2><p style="font-size:18px;max-width:30em;margin:0 auto 26px">ერთი სიმულაცია — 10 მოკლე დავალება, დაახლოებით 10 წუთი. აღმოაჩინე, რომელი პროფესია გიხდება.</p><a href="#simulator" data-go="simulator" class="btn y">დაიწყე აღმოჩენა <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+</div></section>
+
+<footer><div class="wrap foot">
+  <div><div class="logo" style="font-size:20px">დაბნეული</div><div class="mut">დაიკარგე, რათა იპოვო</div></div>
+  <nav><a href="#simulator" data-go="simulator">სიმულატორი</a><a href="#skills" data-go="skills">უნარების პროფილი</a><a href="#mentors" data-go="mentors">მენტორები</a><a href="#dashboard" data-go="dashboard">ჩემი სივრცე</a></nav>
+</div></footer>
+</main>
+
+<!-- ============ APP VIEWS ============ -->
+<style>
+.page{padding-top:30px;padding-bottom:40px}
+.ph{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end;margin-bottom:22px}
+.ph h1{font-size:clamp(30px,4vw,46px);margin:0}
+.ph p{margin:6px 0 0;max-width:38em}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;margin-bottom:14px;background:none;border:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:6px 0;min-height:44px}
+.welcome h1{font-size:clamp(32px,4.4vw,50px)}
+.ringbox{display:flex;align-items:center;gap:18px}
+.ringbox svg{width:120px;height:120px;flex:none}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px;margin-top:14px}.kv b{text-align:end}
+.list{display:grid;gap:12px}
+.li{display:flex;align-items:center;gap:14px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.li .badge{width:46px;height:46px;margin:0;border-radius:12px}
+.li .grow{flex:1}
+.meter{height:12px;border:2px solid var(--line);border-radius:999px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--yel);border-inline-end:2px solid var(--line);transition:width .6s}
+.meter.m i{background:var(--mint)}.meter.p i{background:var(--pink)}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qa button{display:grid;justify-items:center;gap:6px;padding:14px 6px;border:2px solid var(--ch);border-radius:16px;background:#fff;color:var(--ch);font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:3px 3px 0 var(--ch);text-align:center;line-height:1.25}
+.qa button:hover{transform:translate(-2px,-2px)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.mc{display:flex;flex-direction:column;gap:8px}
+.mc .av{width:84px;height:84px;border-radius:50%;border:2px solid var(--line)}
+.mc .btn{margin-top:auto;align-self:flex-start}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.tags .chip{font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filters button{min-height:44px;padding:6px 16px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lect{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:16px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}
+.dt{display:grid;place-items:center;text-align:center;width:72px;height:72px;border-radius:16px;background:var(--yel);color:var(--ch);border:2px solid var(--line);line-height:1.05;font-weight:900;font-size:24px;flex:none}
+.dt small{font-size:12px;font-weight:700}
+.lect .grow{flex:1 1 220px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);resize:vertical}
+label.lb{display:block;font-weight:700;margin:0 0 6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:6px;border:2px solid var(--line);border-radius:999px;background:var(--card);margin-bottom:22px;width:fit-content;max-width:100%}
+.tabs button{min-height:44px;padding:6px 18px;border:0;border-radius:999px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--yel);color:var(--ch)}
+.radar{width:100%;height:auto;display:block;font-family:inherit}
+.sk{display:grid;gap:8px;padding:16px 0;border-bottom:2px dashed var(--soft)}
+.sk:last-child{border:0}
+.sk .top2{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sk b.v{font-size:22px;font-weight:900}
+.delta{font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--mint);color:var(--ch);border:2px solid var(--ch)}
+.warn{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border:2px dashed var(--line);border-radius:16px;font-size:14px;margin-top:18px}
+.demo{font-size:13px;color:var(--mut);margin-top:18px}
+</style>
+<style>
+/* simulator */
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.prog .meter{flex:1;height:16px}.row>.meter{flex:1}
+.prog b{white-space:nowrap}
+.scen p{font-size:17px}
+.conseq{padding:12px 16px;border:2px solid var(--ch);border-radius:16px;background:var(--pink);color:var(--ch);margin-bottom:16px;font-size:15px}
+.choices{display:grid;gap:10px;margin-bottom:18px}
+.choice{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;line-height:1.45;transition:transform .12s,box-shadow .12s}
+.choice:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--sh)}
+.choice .k{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:2px solid var(--line);font-weight:900;flex:none}
+.choice[aria-pressed=true]{background:var(--yel);color:var(--ch);border-color:var(--ch);box-shadow:3px 3px 0 var(--sh)}
+.choice[aria-pressed=true] .k{background:var(--ch);color:var(--yel);border-color:var(--ch)}
+.code{background:#282828;color:#f6efe2;border-radius:14px;padding:14px 16px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;margin:0 0 14px;border:2px solid var(--ch)}
+.code .hl{background:#F4B942;color:#282828;border-radius:4px;padding:0 3px}
+.code .c{color:#9fd6bb}
+.mock{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--soft);margin-bottom:14px}
+.mock .row{justify-content:space-between}
+.cartb{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.cartb span{position:absolute;top:-10px;right:-10px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pink);color:var(--ch);border:2px solid var(--ch);font-weight:900;font-size:13px}
+.deps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.deps div{padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:700}
+.deps small{font-weight:600;color:var(--mut)}
+.bubble{padding:12px 16px;border:2px solid var(--line);border-radius:16px 16px 16px 4px;background:var(--card);margin-bottom:14px;font-size:15px}
+.illus{width:100%;height:auto;display:block;margin-bottom:14px;border:2px solid var(--line);border-radius:16px;background:var(--soft)}
+.res h1{font-size:clamp(30px,4vw,44px)}
+.res ul{padding-inline-start:20px;margin:0}.res li{margin-bottom:8px}
+.pc{display:flex;flex-direction:column}
+.pc .btn{margin-top:auto;align-self:flex-start}
+.done{background:var(--mint);color:var(--ch);border-color:var(--ch)}
+@media(max-width:620px){.prog{flex-wrap:wrap}.prog .meter{order:3;flex-basis:100%}}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:var(--card)}.dots i.q2{background:var(--mint)}.dots i.q1{background:var(--yel)}.dots i.q0{background:var(--pink)}.dots i.cur{background:var(--ink)}
+.fb{padding:14px 16px;border:2px solid var(--ch);border-radius:16px;margin:0 0 16px;font-size:15px}.fb strong:first-child{display:block;font-size:17px;margin-bottom:2px}
+.choice:disabled{cursor:default}.choice:disabled:hover{transform:none;box-shadow:none}.choice:disabled:not([aria-pressed=true]):not(.best){opacity:.55}
+.choice.best{border-style:dashed}.choice.best .k{background:var(--mint);color:var(--ch);border-color:var(--ch)}
+/* modal & toast */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,20,20,.5);display:grid;place-items:center;padding:16px}
+.modal .card{width:min(520px,100%);max-height:90vh;overflow:auto}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.slots button{min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.slots button[aria-pressed=true]{background:var(--mint);color:var(--ch)}
+#toast{position:fixed;z-index:70;left:50%;bottom:24px;transform:translate(-50%,200%);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:700;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0);opacity:1}
+@media(max-width:760px){#toast{bottom:104px}}
+/* lecture room */
+.stage{position:relative;aspect-ratio:16/9;border-radius:18px;border:2px solid var(--line);overflow:hidden;background:#282828}
+.stage svg{width:100%;height:100%;display:block}
+.live{position:absolute;top:14px;left:14px;background:#e8455c;color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px}
+.chat{display:grid;gap:10px;max-height:340px;overflow:auto;margin-bottom:12px;padding-inline-end:4px}
+.msg{font-size:15px;padding:10px 14px;border-radius:14px;background:var(--soft)}
+.msg b{display:block;font-size:13px}
+.msg.as{background:var(--mint);color:var(--ch)}.msg.me{background:var(--yel);color:var(--ch)}
+.qrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:2px dashed var(--soft)}
+.vote{display:grid;justify-items:center;min-width:52px;min-height:52px;padding:4px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.vote[aria-pressed=true]{background:var(--yel);color:var(--ch)}
+.send{display:flex;gap:8px}.send input{flex:1}
+</style>
+<main id="app" class="view" hidden></main>
+
+<nav class="tabbar" aria-label="ქვედა მენიუ">
+<a href="#dashboard" data-go="dashboard"><svg class="ic"><use href="#i-grid"/></svg>ჩემი სივრცე</a>
+<a href="#simulator" data-go="simulator"><svg class="ic"><use href="#i-sim"/></svg>სიმულატორი</a>
+<a href="#skills" data-go="skills"><svg class="ic"><use href="#i-skill"/></svg>პროფილი</a>
+<a href="#mentors" data-go="mentors"><svg class="ic"><use href="#i-users"/></svg>მენტორები</a>
+</nav>
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ic=(n,st='')=>`<svg class="ic" ${st?`style="${st}"`:''}><use href="#i-${n}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- DATA (sample) ---------- */
+const SK=[
+ {id:'crit',n:'კრიტიკული აზროვნება',d:'ინფორმაციის შეფასება და დასაბუთებული გადაწყვეტილების მიღება.',a:['ერთი სიახლე ყოველდღე ორ სხვადასხვა წყაროში გადაამოწმე.','სკოლის დებატების კლუბში ჩაერთე ან მეგობართან ერთ თემაზე იკამათე.']},
+ {id:'crea',n:'კრეატიულობა',d:'ახალი იდეების მოფიქრება და არასტანდარტული გადაწყვეტის პოვნა.',a:['კვირაში ერთხელ ჩვეულებრივ ნივთს 10 ახალი გამოყენება მოუფიქრე.','დაიწყე იდეების ან ესკიზების რვეული და ყოველდღე ერთი გვერდი შეავსე.']},
+ {id:'emo',n:'ემოციური სიმწიფე',d:'საკუთარი ემოციების მართვა და სხვისი პოზიციის გაგება.',a:['შეცდომის შემდეგ ორი წინადადებით ჩაიწერე, რა ისწავლე.','გუნდურ პროექტში შუამავლის როლი აიღე, როცა აზრები იყოფა.']},
+ {id:'logic',n:'ლოგიკა',d:'ამოცანის ნაწილებად დაშლა და თანმიმდევრული ამოხსნა.',a:['სცადე ლოგიკური თავსატეხები, სუდოკუ ან ჭადრაკი დღეში 15 წუთით.','Scratch-ში ან Python-ში პატარა თამაში ააწყვე.']},
+ {id:'comm',n:'კომუნიკაცია',d:'აზრის ნათლად გადმოცემა და სხვისი ყურადღებით მოსმენა.',a:['კლასის წინაშე 3-წუთიანი პრეზენტაცია მოამზადე საყვარელ თემაზე.','მენტორს ერთი კითხვა დაუსვი და პასუხი მოკლედ ჩაინიშნე.']}
+];
+const T=(q,o,code)=>({q,o,code});
+const PR=[
+ {id:'prog',n:'პროგრამისტი',c:'mint',i:'code',d:'ქმნის საიტებს, აპლიკაციებს და სისტემებს, რომლებიც ადამიანების პრობლემებს წყვეტს.',day:['კოდის წერა და შეცდომების ძებნა','გუნდთან ერთად ახალი ფუნქციის დაგეგმვა','კოლეგების კოდის განხილვა'],sk:['logic','crit'],w:{logic:.4,crit:.3,crea:.1,emo:.1,comm:.1},
+  sc:[
+   {t:'სკოლის ვებგვერდი',x:'შენი სკოლის საიტს აახლებთ. მოსწავლეებს სიახლეები და გაკვეთილების ცხრილი სწრაფად და მარტივად უნდა იპოვონ.',k:[
+    T('საიტზე ღილაკი „ცხრილი“ არაფერს აკეთებს. პირველ რიგში რას შეამოწმებ?',[['რომელ გვერდზეა მიბმული ღილაკის ბმული',2,'l2c1','სწორი დასაწყისია — მარტივი მიზეზი ხშირად სწორედ ბმულშია.'],['მთელ საიტს თავიდან დავწერ',0,'r1','პატარა პრობლემისთვის ეს ძალიან დიდი ნაბიჯია. ჯერ მიზეზი იპოვე.'],['დირექტორს ვეტყვი, რომ საიტი გაფუჭდა',0,'m1','შეტყობინება კარგია, მაგრამ პროგრამისტი ჯერ თავად ეძებს მიზეზს.']]),
+    T('მოსწავლეები წერენ, რომ ტელეფონზე ტექსტი ძალიან პატარაა. რომელი გადაწყვეტა ჯობია?',[['საიტს ისე მოვაწყობ, რომ ნებისმიერ ეკრანს მოერგოს',2,'l1c2','სწორია — ამას „რესპონსიულ დიზაინს“ ეძახიან.'],['ვეტყვი, რომ კომპიუტერიდან შევიდნენ',0,'m1','მოსწავლეების უმეტესობა საიტს ტელეფონით ხსნის — საიტი მომხმარებელს უნდა მოერგოს.'],['მხოლოდ სათაურებს გავადიდებ',1,'c1','ნაწილობრივ შველის, მაგრამ დანარჩენი ტექსტი ისევ რთულად იკითხება.']]),
+    T('სიახლეების გვერდზე 200 სტატიაა და ყველა ერთად იტვირთება, ამიტომ საიტი ნელია. რას იზამ?',[['სტატიებს გვერდებად დავყოფ — თითო გვერდზე 10',2,'l2c1','ჭკვიანური გადაწყვეტაა: ნაკლები მონაცემი — უფრო სწრაფი გვერდი.'],['ძველ სტატიებს წავშლი',0,'c1','ინფორმაცია დაიკარგება. ჯობია, ის სხვანაირად აჩვენო.'],['მოსწავლეებს ვთხოვ, მოითმინონ',0,'e1','ნელი საიტიდან ადამიანები სწრაფად მიდიან — პრობლემა უნდა მოგვარდეს.']]),
+    T('მასწავლებელს სურს ფორმა, სადაც მოსწავლეები იდეებს დაწერენ. რაზე იფიქრებ პირველ რიგში?',[['რომ ფორმა მარტივი იყოს და ცარიელი არ გაიგზავნოს',2,'l1c2','მომხმარებლის შეცდომებზე წინასწარ ფიქრი კარგი პროგრამისტის ნიშანია.'],['ფორმის ფერზე',1,'r1','დიზაინიც მნიშვნელოვანია, მაგრამ ჯერ ფორმა სწორად უნდა მუშაობდეს.'],['რაც შეიძლება ბევრ ველს დავამატებ',0,'r1','ბევრი ველი მოსწავლეებს დაღლის. მარტივი ფორმა უკეთ მუშაობს.']])]},
+   {t:'ამინდის აპლიკაცია',x:'პატარა გუნდთან ერთად ქმნი აპლიკაციას, რომელიც ამინდს აჩვენებს და გაფრთხილებს, თუ წვიმა მოდის.',k:[
+    T('აპი თბილისში ზამთარში 30°-ს აჩვენებს. რა შეიძლება იყოს მიზეზი?',[['სხვა ქალაქის მონაცემი ჩაიტვირთა ან ერთეულები აირია',2,'l2c1','ზუსტად! ჯერ შეამოწმე, რა მონაცემი შემოდის აპში.'],['ტელეფონი გაფუჭებულია',0,'c1','სხვა ტელეფონზეც იგივე ხდება — პრობლემა აპშია.'],['ამინდის სერვისი ცდება',1,'c1','შესაძლებელია, მაგრამ ჯერ საკუთარი კოდი შეამოწმე — ეს უფრო ხშირი მიზეზია.']]),
+    T('ეს კოდი წვიმის ალბათობას ამოწმებს. როდის გამოჩნდება შეტყობინება?',[['როცა წვიმის ალბათობა 50%-ზე მეტია',2,'l2','სწორია — ნიშანი „>“ ნიშნავს „მეტია“.'],['ყოველთვის',0,'l1','არა — შეტყობინება მხოლოდ მაშინ ჩნდება, როცა პირობა სრულდება.'],['როცა წვიმის ალბათობა 50%-ზე ნაკლებია',0,'c1','ნიშანი „>“ ნიშნავს „მეტია“ და არა „ნაკლებია“.']],'if (rain > 50) {\n  notify("წაიღე ქოლგა!");\n}'),
+    T('მომხმარებლები ახალ ფუნქციებს ითხოვენ, დრო კი მხოლოდ ერთისთვის გაქვს. რომელს აირჩევ?',[['რომელსაც ყველაზე მეტი ადამიანი ითხოვს',2,'c2m1','მომხმარებლების საჭიროებებზე დაყრდნობა სწორი პრიორიტეტია.'],['რომელიც მე ყველაზე მეტად მაინტერესებს',0,'r1','შენი ინტერესიც მნიშვნელოვანია, მაგრამ აპი მომხმარებლებისთვის იქმნება.'],['ყველაზე რთულს — გამოწვევა მიყვარს',1,'l1','ამბიცია კარგია, თუმცა ჯერ ის გააკეთე, რაც ყველაზე მეტად სჭირდებათ.']]),
+    T('აპის პირველი ვერსია მზადაა. რას გააკეთებ გაშვებამდე?',[['რამდენიმე მეგობარს გამოვაცდევინებ და მათ აზრს მოვისმენ',2,'m2c1','რეალურ ადამიანებზე ტესტირება შეცდომებს ადრევე აჩენს.'],['პირდაპირ გავუშვებ',0,'r1','გამოუცდელ აპში შეცდომებს მომხმარებლები იპოვიან — ეს ცუდი პირველი შთაბეჭდილებაა.'],['კიდევ ერთ თვეს ვიმუშავებ, სანამ იდეალური არ გახდება',1,'c1','სიზუსტე კარგია, მაგრამ უკუკავშირის ადრე მიღება უფრო სასარგებლოა.']])]},
+   {t:'სასწავლო თამაში ბავშვებისთვის',x:'მათემატიკის სასწავლო თამაშს ქმნი 7–9 წლის ბავშვებისთვის. თამაში სახალისო და გასაგები უნდა იყოს.',k:[
+    T('ბავშვები თამაშს 2 წუთში ტოვებენ. რა იქნება პირველი ნაბიჯი?',[['დავაკვირდები, რომელ მომენტში ტოვებენ და რატომ',2,'c2e1','ჯერ მიზეზი გაიგე — ასე სწორ გადაწყვეტას იპოვი.'],['მეტ დონეს დავამატებ',0,'r1','თუ თავიდანვე ტოვებენ, ახალ დონეებამდე ვერ მივლენ.'],['ხმას გავაძლიერებ',0,'r1','ხმა მიზეზი არ არის — ჯერ პრობლემა დაადგინე.']]),
+    T('ბავშვმა 3 + 4 უნდა ამოხსნას. რა მოხდეს, თუ შეცდება?',[['ნაზად მიანიშნებს და ხელახლა ცდის საშუალებას მისცემს',2,'e2r1','ბავშვი არ შეშინდება და ისწავლის — კარგი თამაში ასე მუშაობს.'],['თამაში თავიდან დაიწყება',0,'l1','ეს ბავშვს გააბრაზებს და თამაშს მიატოვებს.'],['სწორ პასუხს უბრალოდ აჩვენებს',1,'l1','სასარგებლოა, მაგრამ ბავშვს თავად ფიქრის საშუალება არ რჩება.']]),
+    T('თამაშში ქულები ზოგჯერ ორჯერ ემატება. როგორ მოძებნი შეცდომას?',[['კოდში ვიპოვი, სად ემატება ქულა, და შევამოწმებ, ორჯერ ხომ არ ხდება',2,'l2c1','სისტემური ძებნა პროგრამისტის ყოველდღიური საქმეა.'],['კოდს შემთხვევით შევცვლი, სანამ არ იმუშავებს',0,'r1','შემთხვევითი ცვლილებები ახალ შეცდომებს ქმნის.'],['ქულებს საერთოდ ამოვიღებ',0,'c1','პრობლემა გაქრება, მაგრამ თამაშიც ნაკლებად საინტერესო გახდება.']]),
+    T('დიზაინერი ნათელ ფერებს და დიდ ღილაკებს გთავაზობს, შენ კი მინიმალისტური სტილი მოგწონს. რას იზამ?',[['ორივე ვარიანტს გავაკეთებ და ბავშვებზე გამოვცდი',2,'c2r1','რეალურ მომხმარებლებზე ტესტი ძალიან პროფესიონალური მიდგომაა.'],['ჩემს სტილს დავიცავ',0,'r1','თამაში ბავშვებისთვისაა. გუნდის მოსმენაც მნიშვნელოვანია.'],['დავეთანხმები — დიდი ღილაკები პატარებისთვის მოსახერხებელია',2,'e2m1','აუდიტორიაზე ფიქრი და გუნდის მოსმენა — შესანიშნავი კომბინაციაა.']])]}
+  ],
+  sh:[
+   T('კოდი არ მუშაობს. რომელი ჩვევა დაგეხმარება ყველაზე მეტად?',[['შეცდომის შეტყობინების ყურადღებით წაკითხვა',2,'c2','შეცდომის ტექსტი ხშირად პირდაპირ გეუბნება, სად არის პრობლემა.'],['კომპიუტერის გადატვირთვა',0,'l1','ზოგჯერ შველის, მაგრამ კოდის შეცდომას არ ასწორებს.'],['მაშინვე დახმარების თხოვნა',1,'m1','დახმარების თხოვნა კარგია, ოღონდ ჯერ თავადაც სცადე.']]),
+   T('ხვალ დედლაინია, დავალებას კი ვერ ასწრებ. რას იზამ?',[['გუნდის ლიდერს დღესვე ვეტყვი და შევთავაზებ, რისი მოსწრება შემიძლია',2,'m2e1','გულწრფელობა და ადრეული გაფრთხილება გუნდს გეგმის შეცვლის საშუალებას აძლევს.'],['მთელ ღამეს ვიმუშავებ და არავის ვეტყვი',1,'e1','შეიძლება მოასწრო, მაგრამ დაღლილობა შეცდომებს იწვევს.'],['ხვალამდე არაფერს ვიტყვი',0,'c1','ბოლო წუთს ცუდი ამბავი გუნდს რთულ მდგომარეობაში აყენებს.']]),
+   T('დიდი დავალება მოგცეს: „ონლაინ ბიბლიოთეკის შექმნა“. საიდან დაიწყებ?',[['დავყოფ პატარა ნაწილებად: წიგნების სია, ძებნა, რეგისტრაცია',2,'l2c1','დიდი ამოცანის ნაწილებად დაშლა პროგრამირების მთავარი უნარია.'],['მაშინვე დავიწყებ კოდის წერას',0,'r1','გეგმის გარეშე ადვილად დაიბნევი.'],['ჯერ ლოგოს დავხატავ',0,'r1','ლოგო მოგვიანებითაც შეიძლება. ჯერ ძირითადი ფუნქციები დაგეგმე.']]),
+   T('რას უდრის x ამ კოდის შემდეგ?',[['8',2,'l2','სწორია: 5 + 3 = 8.'],['5',0,'l1','მეორე ხაზი x-ს ცვლის — ახლა ის 8-ია.'],['3',0,'l1','x-ს 3 ემატება და არა 3-ით იცვლება.']],'let x = 5;\nx = x + 3;'),
+   T('ახალი კოლეგა გეკითხება რაღაცას, რაც შენთვის ძალიან მარტივია. როგორ მოიქცევი?',[['მოთმინებით ავუხსნი, როგორც ერთ დროს მეც ამიხსნეს',2,'e2m2','ცოდნის გაზიარება გუნდს აძლიერებს.'],['ვეტყვი, რომ ინტერნეტში მოძებნოს',1,'l1','დამოუკიდებლობა კარგია, მაგრამ ცოტა დახმარებაც ბევრს ნიშნავს.'],['ვეტყვი, რომ ეს ყველამ იცის',0,'e1','ასეთი პასუხი ადამიანს კითხვის დასმის სურვილს უკარგავს.']]),
+   T('რა არის ალგორითმი?',[['ნაბიჯების თანმიმდევრობა ამოცანის ამოსახსნელად',2,'l2','სწორია — ჩაის მომზადების რეცეპტიც კი ალგორითმია.'],['პროგრამირების ენა',0,'l1','ენა ინსტრუმენტია, ალგორითმი კი — ამოხსნის გეგმა.'],['კომპიუტერის ნაწილი',0,'c1','ალგორითმი იდეაა — მისი ქაღალდზე დაწერაც შეიძლება.']]),
+   T('გუნდი კამათობს, რომელი გადაწყვეტა ჯობია. რას შესთავაზებ?',[['ორივე ვარიანტი პატარა ტესტით შევადაროთ',2,'c2m1','ფაქტებზე დაფუძნებული გადაწყვეტილება კამათს სწრაფად ამთავრებს.'],['ხმამაღლა ვილაპარაკებ, რომ ჩემი აზრი გაიგონ',0,'m1','ხმამაღალი საუბარი არგუმენტს არ აძლიერებს.'],['არ ჩავერევი — თავად გადაწყვიტონ',1,'e1','სიმშვიდე კარგია, მაგრამ შენი აზრიც ღირებულია.']]),
+   T('მომხმარებლების პაროლების შენახვისას რა არის სწორი?',[['პაროლები დაცული (დაშიფრული) უნდა იყოს',2,'c2l1','უსაფრთხოებაზე ზრუნვა მომხმარებლების ნდობას იცავს.'],['პაროლებს ჩვეულებრივ ფაილში შევინახავ',0,'l1','ასე ნებისმიერს შეეძლება მათი წაკითხვა — ეს საშიშია.'],['მომხმარებლებს მარტივ პაროლს ვურჩევ',0,'m1','მარტივი პაროლი ადვილად გამოსაცნობია.']])
+  ]},
+ {id:'arch',n:'არქიტექტორი',c:'yel',i:'arch',d:'აპროექტებს შენობებსა და სივრცეებს, სადაც ადამიანებს უსაფრთხოდ და კომფორტულად უნდა ეცხოვროთ.',day:['ესკიზები და 3D მოდელები','შეხვედრები დამკვეთებთან და ინჟინრებთან','მშენებლობის ადგილის დათვალიერება'],sk:['crea','crit'],w:{crea:.4,crit:.2,logic:.2,comm:.1,emo:.1},
+  sc:[
+   {t:'სკოლის ეზოს განახლება',x:'სკოლას ეზოს განახლება სურს: მოსწავლეებს დასვენების, თამაშისა და ჩრდილში ჯდომის ადგილი სჭირდებათ.',k:[
+    T('საიდან დაიწყებ ეზოს პროექტს?',[['მოსწავლეებსა და მასწავლებლებს ვკითხავ, რა სჭირდებათ',2,'m2c1','არქიტექტურა ადამიანების მოსმენით იწყება.'],['ინტერნეტში ლამაზ ეზოს ვიპოვი და გადმოვიღებ',0,'r1','სხვა ეზო სხვა ადამიანებისთვის შეიქმნა. შენს სკოლას თავისი საჭიროებები აქვს.'],['მაშინვე ხეების დარგვას დავიწყებ',0,'r1','ჯერ გეგმა სჭირდება — სად იქნება ჩრდილი და სად სათამაშო.']]),
+    T('ზაფხულში ეზოში ძალიან ცხელა. რას დაამატებ?',[['ხეებს და ფარდულს ჩრდილისთვის',2,'c2r1','ბუნებრივი ჩრდილი ეზოს ზაფხულშიც გამოსაყენებელს ხდის.'],['მთელ ეზოს შავი ასფალტით დავფარავ',0,'l1','შავი ასფალტი სიცხეს კიდევ უფრო ზრდის.'],['მეტ სკამს მზეზე',0,'r1','სკამები სასარგებლოა, მაგრამ მზეზე ვერავინ დაჯდება.']]),
+    T('ეზოს ნაწილი ფეხბურთისთვისაა, ნაწილი — მშვიდი დასვენებისთვის. როგორ განალაგებ?',[['ხმაურიან და მშვიდ ზონებს ერთმანეთს დავაშორებ და მწვანე საზღვრით გავყოფ',2,'l2r1','ზონებად დაყოფა ყველას საკუთარ სივრცეს აძლევს.'],['ყველაფერს ერთად შევურევ',0,'r1','ბურთი დასასვენებელ ზონაში მოხვდება — ეს არავის მოეწონება.'],['მხოლოდ ფეხბურთის მოედანს გავაკეთებ',0,'c1','ყველას ფეხბურთი არ უყვარს. სივრცე ყველასთვის უნდა იყოს.']]),
+    T('ერთ-ერთი მოსწავლე ეტლით გადაადგილდება. რას გაითვალისწინებ?',[['პანდუსებს და ფართო ბილიკებს კიბეების ნაცვლად',2,'e2c1','ყველასთვის ხელმისაწვდომი სივრცე თანამედროვე არქიტექტურის აუცილებელი ნაწილია.'],['მხოლოდ შესასვლელთან ერთ პანდუსს',1,'c1','კარგი დასაწყისია, მაგრამ მთელი ეზო უნდა იყოს ხელმისაწვდომი.'],['არაფერს — ერთი მოსწავლისთვის არ ღირს',0,'e1','სივრცე ყველას ეკუთვნის. ხელმისაწვდომობა ბევრ ადამიანს ეხმარება.']])]},
+   {t:'სახლი ახალგაზრდა ოჯახისთვის',x:'ოჯახი ქალაქგარეთ, პატარა ნაკვეთზე სახლს აშენებს. ბიუჯეტი შეზღუდულია, სურვილები კი — ბევრი.',k:[
+    T('ოჯახს ოთხსაძინებლიანი სახლი სურს, ბიუჯეტი კი ორსაძინებლიანს ჰყოფნის. რას შესთავაზებ?',[['ახლა 2 საძინებელს და გეგმას, რომ სახლი მოგვიანებით გაფართოვდეს',2,'r2m1','კომპრომისი, რომელიც ოჯახის მომავალზეც ფიქრობს.'],['4 საძინებელს ყველაზე იაფი მასალით',0,'r1','იაფმა მასალამ შეიძლება სახლი არასაიმედო გახადოს.'],['ვეტყვი, რომ ეს შეუძლებელია',0,'c1','უარის ნაცვლად ალტერნატივა შესთავაზე.']]),
+    T('ნაკვეთის სამხრეთით ბაღია, ჩრდილოეთით — ხმაურიანი გზა. სად იქნება მისაღები ოთახი?',[['სამხრეთით, ბაღისკენ',2,'c2l1','მეტი მზე, ლამაზი ხედი და სიჩუმე.'],['ჩრდილოეთით, გზისკენ',0,'l1','ოთახი ბნელი და ხმაურიანი გამოვა.'],['სახლის შუაში, ფანჯრების გარეშე',0,'r1','ბუნებრივი სინათლე ოთახისთვის ძალიან მნიშვნელოვანია.']]),
+    T('ნაკვეთზე ძველი კაკლის ხე დგას. რას იზამ?',[['სახლს ისე დავაპროექტებ, რომ ხე შენარჩუნდეს და ეზოს ცენტრი გახდეს',2,'r2e1','შეზღუდვა დიზაინის ძლიერ მხარედ აქციე.'],['მოვჭრი — ასე უფრო მარტივია',0,'l1','ხე ადგილს ჩრდილს და ხასიათს აძლევს. ჯერ ალტერნატივები განიხილე.'],['ოჯახს ვკითხავ, რას ფიქრობენ',1,'m2','კარგი კითხვაა — ოღონდ საკუთარი იდეაც შესთავაზე.']]),
+    T('ოჯახს სურს, ზამთარში გათბობაზე ნაკლები დახარჯოს. რა დაეხმარება?',[['კედლების კარგი იზოლაცია და დიდი ფანჯრები სამხრეთით',2,'c2l1','ასე სახლი სითბოს ინარჩუნებს და მზისგანაც თბება.'],['მეტი გამათბობელი',0,'l1','ეს ხარჯს ზრდის და არა ამცირებს.'],['ყველგან პატარა ფანჯრები',1,'c1','სითბო ნაკლებად იკარგება, მაგრამ სახლი ბნელი გამოვა.']])]},
+   {t:'ბიბლიოთეკა მოზარდებისთვის',x:'ქალაქი 100 წლის ძველ შენობაში თანამედროვე ბიბლიოთეკას აკეთებს მოზარდებისთვის.',k:[
+    T('წიგნების გარდა რა სჭირდებათ მოზარდებს ბიბლიოთეკაში?',[['ჯგუფური მუშაობის სივრცე, მშვიდი კუთხე და კომპიუტერები',2,'c2m1','თანამედროვე ბიბლიოთეკა სწავლისა და შეხვედრის ადგილიცაა.'],['მხოლოდ მეტი წიგნის თარო',1,'l1','წიგნები მთავარია, მაგრამ მოზარდებს სხვა სივრცეებიც სჭირდებათ.'],['დიდი ტელევიზორი',0,'r1','ეს ბიბლიოთეკის მიზანს არ ემსახურება.']]),
+    T('შენობას ლამაზი ძველი ფასადი აქვს. რას იზამ?',[['ფასადს შევინარჩუნებ, შიგნით კი თანამედროვე სივრცეს შევქმნი',2,'r2c1','ისტორიისა და თანამედროვეობის შეერთება ძალიან ღირებული მიდგომაა.'],['ფასადს ჩამოვანგრევ და მინის ახალს გავაკეთებ',0,'r1','ისტორიული შენობა ქალაქის მეხსიერებაა — ის უნდა დავიცვათ.'],['ყველაფერს უცვლელად დავტოვებ',1,'c1','პატივისცემა კარგია, მაგრამ შენობა ახალ ფუნქციას უნდა მოერგოს.']]),
+    T('სამკითხველო დარბაზში ბნელა. როგორ გააუმჯობესებ?',[['სახურავში ფანჯრებს დავამატებ და ღია ფერებს გამოვიყენებ',2,'r2l1','ბუნებრივი სინათლე და ღია ფერები სივრცეს აცოცხლებს.'],['მუქ ფერებში შევღებავ, რომ მყუდრო იყოს',0,'r1','მუქი ფერები დარბაზს კიდევ უფრო დააბნელებს.'],['მხოლოდ მეტ ნათურას დავამატებ',1,'l1','შველის, მაგრამ კითხვისთვის ბუნებრივი სინათლე საუკეთესოა.']]),
+    T('ქალაქმა პროექტის ბიუჯეტი 20%-ით შეამცირა. რას იზამ?',[['გავარკვევ, რა არის აუცილებელი და რისი გადადება შეიძლება',2,'c2l1','პრიორიტეტების დალაგება პროექტის მართვის მთავარი უნარია.'],['პროექტს მივატოვებ',0,'e1','შეზღუდვები ჩვეულებრივი ამბავია — გამოსავალი ყოველთვის არსებობს.'],['ყველა ოთახს ერთნაირად გავაიაფებ',1,'l1','მარტივია, მაგრამ ზოგ ოთახს მეტი ყურადღება სჭირდება.']])]}
+  ],
+  sh:[
+   T('რა უნდა იცოდე დაპროექტების დაწყებამდე?',[['ვინ გამოიყენებს შენობას, რა სჭირდებათ და რა ბიუჯეტი აქვთ',2,'c2m1','არქიტექტორი ჯერ ადამიანებს და მათ საჭიროებებს სწავლობს.'],['რომელი ფერი უყვართ',1,'r1','სასიამოვნო დეტალია, მაგრამ ჯერ უფრო მნიშვნელოვანი კითხვებია.'],['რა ღირს ავეჯი',0,'l1','ავეჯი გვიანდელი ეტაპია.']]),
+   T('შენი ესკიზი დამკვეთს არ მოეწონა. რას იზამ?',[['ვკითხავ, კონკრეტულად რა არ მოეწონა, და შევასწორებ',2,'e2m1','კრიტიკა ინფორმაციაა, რომელიც პროექტს აუმჯობესებს.'],['ვეწყინები და სხვა დამკვეთს მოვძებნი',0,'e1','პროფესიონალი კრიტიკას მშვიდად იღებს.'],['კითხვის გარეშე სულ ახალ ესკიზს დავხატავ',1,'r1','შრომისმოყვარეობაა, მაგრამ ჯერ გაარკვიე, რა სურს.']]),
+   T('რით ქმნიან არქიტექტორები 3D მოდელებს?',[['სპეციალური პროგრამებით, მაგალითად SketchUp ან Revit',2,'l1c1','დღეს არქიტექტორები ციფრულ ინსტრუმენტებს იყენებენ, თუმცა ხელით ესკიზიც მნიშვნელოვანია.'],['მხოლოდ ფანქრით',1,'r1','იდეა ხშირად ფანქრით იწყება, მაგრამ დეტალური პროექტი კომპიუტერში კეთდება.'],['Excel-ით',0,'l1','Excel ცხრილებისთვისაა და არა 3D მოდელებისთვის.']]),
+   T('ნახაზის მასშტაბია 1:100. რამდენია რეალურად ნახაზზე 1 სმ?',[['1 მეტრი',2,'l2','სწორია: 100 სმ = 1 მ.'],['10 სანტიმეტრი',0,'l1','1:100 ნიშნავს, რომ 1 სმ რეალურად 100 სმ-ია.'],['100 მეტრი',0,'l1','ეს 1:10 000 მასშტაბი იქნებოდა.']]),
+   T('მშენებელი გეუბნება, რომ შენი დეტალი ძალიან რთული ასაშენებელია. რას იზამ?',[['მოვუსმენ და ერთად ვიპოვით მარტივ, მაგრამ ლამაზ გადაწყვეტას',2,'m2e1','არქიტექტორი და მშენებელი ერთი გუნდია.'],['ვეტყვი, რომ ზუსტად ჩემი ნახაზით ააშენოს',0,'m1','პრაქტიკული ცოდნის უგულებელყოფა პრობლემებს ქმნის.'],['დეტალს საერთოდ ამოვიღებ',1,'l1','სწრაფი გამოსავალია, მაგრამ შეიძლება იდეა დაიკარგოს.']]),
+   T('რას ნიშნავს „მდგრადი“ (ეკოლოგიური) არქიტექტურა?',[['შენობა ნაკლებ ენერგიას ხარჯავს და ბუნებას ნაკლებად აზიანებს',2,'c2','სწორია — მაგალითად, მზის ენერგია, კარგი იზოლაცია, ადგილობრივი მასალა.'],['შენობა მწვანედაა შეღებილი',0,'r1','ფერი ეკოლოგიურობას არ ნიშნავს.'],['შენობა ძალიან მაღალია',0,'l1','სიმაღლე და ეკოლოგიურობა სხვადასხვა რამაა.']]),
+   T('გუნდის ორი წევრი სხვადასხვა იდეას გთავაზობს. რას იზამ?',[['ორივე იდეის საუკეთესო ნაწილებს გავაერთიანებ',2,'r2m1','ხშირად საუკეთესო გადაწყვეტა იდეების კომბინაციაა.'],['უფრო გამოცდილ კოლეგას დავუჯერებ',1,'e1','გამოცდილება მნიშვნელოვანია, მაგრამ ახალი იდეაც შეიძლება უკეთესი იყოს.'],['კენჭს ვყრი',0,'l1','მნიშვნელოვან გადაწყვეტილებას არგუმენტები სჭირდება.']]),
+   T('შენობის დაპროექტებისას რა არის ყველაზე მნიშვნელოვანი?',[['უსაფრთხოება — მყარი კონსტრუქცია და გასასვლელები ხანძრის დროს',2,'c2l1','სილამაზე მნიშვნელოვანია, მაგრამ ადამიანების უსაფრთხოება პირველია.'],['სილამაზე',1,'r1','ლამაზი შენობაც უსაფრთხო უნდა იყოს.'],['რაც შეიძლება დაბალი ფასი',0,'l1','ზედმეტი დაზოგვა უსაფრთხოებას საფრთხეს უქმნის.']])
+  ]},
+ {id:'mkt',n:'მარკეტინგის სპეციალისტი',c:'pink',i:'mkt',d:'იკვლევს, რა სჭირდებათ ადამიანებს, და ქმნის კამპანიებს, რომლებიც პროდუქტს სწორ აუდიტორიამდე მიიტანს.',day:['აუდიტორიის კვლევა და მონაცემების ანალიზი','კამპანიის იდეების მოფიქრება გუნდთან','სოციალური ქსელების შედეგების შეფასება'],sk:['comm','crea'],w:{comm:.35,crea:.35,emo:.15,crit:.15,logic:0},
+  sc:[
+   {t:'ეკო-ბოთლი „წყარო“',x:'ქართულმა სტარტაპმა მრავალჯერადი წყლის ბოთლი შექმნა. მცირე ბიუჯეტით ახალგაზრდებისთვის კამპანია უნდა მოამზადო.',k:[
+    T('ვისთვის გააკეთებ პირველ კამპანიას?',[['მოსწავლეებისა და სტუდენტებისთვის, ვისაც გარემოს დაცვა აინტერესებს',2,'c2','მკაფიო აუდიტორია კამპანიას უფრო ზუსტს ხდის.'],['ყველასთვის',0,'m1','„ყველასთვის“ შექმნილი რეკლამა ხშირად ვერავის ეხება.'],['მხოლოდ პენსიონერებისთვის',0,'c1','დავალება ახალგაზრდებზე იყო ორიენტირებული — ბრიფი ყურადღებით წაიკითხე.']]),
+    T('რომელი სლოგანი ჯობია?',[['„ერთი ბოთლი — ასობით პლასტმასის ბოთლის ნაცვლად“',2,'r2m1','მოკლეა და აჩვენებს, რატომ არის პროდუქტი ღირებული.'],['„საუკეთესო ბოთლი მსოფლიოში“',0,'r1','ზოგადი ქება არ არწმუნებს — კონკრეტული სარგებელი აჩვენე.'],['„იყიდე ახლავე!“',1,'m1','მოწოდება საჭიროა, მაგრამ არ ამბობს, რატომ.']]),
+    T('სად განათავსებ რეკლამას?',[['Instagram-სა და TikTok-ზე, სადაც ახალგაზრდები არიან',2,'c2m1','არხი აუდიტორიის ჩვევებს უნდა შეესაბამებოდეს.'],['გაზეთში',0,'l1','ახალგაზრდები გაზეთს იშვიათად კითხულობენ.'],['ღამის რადიოში',0,'l1','მას ძალიან ცოტა ახალგაზრდა მოისმენს.']]),
+    T('კომენტარში წერენ: „25 ლარი ბოთლში? ძვირია!“ რას უპასუხებ?',[['თავაზიანად ავუხსნი, რამდენს დაზოგავს წელიწადში, და ფასდაკლებას შევთავაზებ',2,'m2e1','მშვიდი, ფაქტებზე დაფუძნებული პასუხი ნდობას ზრდის.'],['კომენტარს წავშლი',0,'e1','წაშლა ხშირად უფრო დიდ უკმაყოფილებას იწვევს.'],['ვუპასუხებ, რომ თუ არ მოსწონს, ნუ იყიდის',0,'m1','ბრენდი ყოველთვის პატივისცემით უნდა საუბრობდეს.']])]},
+   {t:'სკოლის კაფე',x:'სკოლის კაფემ ჯანსაღი მენიუ შემოიღო, მაგრამ მოსწავლეები მას ნაკლებად ყიდულობენ. შენ უნდა გამოასწორო ეს.',k:[
+    T('როგორ გაიგებ, რატომ არ ყიდულობენ ახალ მენიუს?',[['მოკლე გამოკითხვას ჩავატარებ მოსწავლეებში',2,'c2m1','კვლევა მარკეტინგის პირველი ნაბიჯია — ჯერ გაიგე, მერე იმოქმედე.'],['ვივარაუდებ, რომ ძვირია',0,'c1','ვარაუდი შეიძლება მცდარი იყოს. ჯერ ჰკითხე.'],['ძველ მენიუს უბრალოდ დავაბრუნებ',0,'l1','ასე პრობლემის მიზეზს ვერ გაიგებ.']]),
+    T('გამოკითხვამ აჩვენა: მოსწავლეებს ჰგონიათ, რომ ჯანსაღი საჭმელი უგემურია. რას იზამ?',[['დიდ დასვენებაზე უფასო დეგუსტაციას მოვაწყობ',2,'r2m1','როცა გასინჯავენ, თავად დარწმუნდებიან.'],['პლაკატს გავაკრავ: „ჯანსაღი გემრიელია“',1,'m1','იდეა სწორია, მაგრამ საკუთარი გამოცდილება სიტყვებზე დამაჯერებელია.'],['სხვა საჭმელს საერთოდ მოვხსნი',0,'e1','აკრძალვა ხშირად წინააღმდეგობას იწვევს.']]),
+    T('როგორ დაარქმევ ახალ ჯანსაღ სენდვიჩს?',[['„ენერგია გამოცდამდე“',2,'r2','სახელი სარგებელს აჩვენებს და მოსწავლეების ცხოვრებას ეხმიანება.'],['„სენდვიჩი #4“',0,'r1','მოსაწყენი სახელი ყურადღებას არ იპყრობს.'],['„ჯანსაღი სენდვიჩი“',1,'m1','გასაგებია, მაგრამ არ არის საინტერესო.']]),
+    T('როგორ გაიგებ, იმუშავა თუ არა კამპანიამ?',[['გაყიდვებს კამპანიამდე და მის შემდეგ შევადარებ',2,'l2c1','რიცხვები გიჩვენებს, რეალურად რა შეიცვალა.'],['მეგობრებს ვკითხავ, მოეწონათ თუ არა',1,'m1','აზრი სასარგებლოა, მაგრამ რიცხვები უფრო ზუსტია.'],['ვიგრძნობ',0,'e1','შეგრძნება საკმარისი არ არის — შედეგი უნდა გაზომო.']])]},
+   {t:'წიგნის მაღაზია-კაფე',x:'უბანში პატარა წიგნის მაღაზია-კაფე გაიხსნა. მფლობელს სურს, რომ იქ მოზარდებმაც იარონ.',k:[
+    T('რა გახდის მაღაზიას მოზარდებისთვის მიმზიდველს?',[['წიგნის კლუბი, კომიქსები და მყუდრო ადგილი სასწავლად',2,'r2c1','მაღაზია შეხვედრის ადგილად იქცევა და არა მხოლოდ ყიდვის.'],['მხოლოდ ფასდაკლება',1,'l1','ფასდაკლება იზიდავს, მაგრამ ხალხს ყოველთვის არ აბრუნებს.'],['უფრო დიდი აბრა',0,'r1','აბრას შეამჩნევენ, მაგრამ შესვლის მიზეზს ის არ აძლევს.']]),
+    T('გახსნის დღისთვის რას მოაწყობ?',[['შეხვედრას ახალგაზრდა მწერალთან და წიგნების ვიქტორინას',2,'r2m1','ღონისძიება ხალხს იზიდავს და დიდხანს ახსოვთ.'],['არაფერს — ხალხი თავისით მოვა',0,'l1','ახალ ადგილს დასაწყისში ყურადღების მიპყრობა სჭირდება.'],['ქუჩაში ფლაერებს დავარიგებ',1,'m1','შველის, მაგრამ ღონისძიება უფრო დასამახსოვრებელია.']]),
+    T('მაღაზიას Instagram-ის გვერდი სჭირდება. რას გამოაქვეყნებ?',[['წიგნების რჩევებს, ღონისძიებებს და სტუმრების ფოტოებს მათი ნებართვით',2,'r1m2','მრავალფეროვანი და ცოცხალი კონტენტი მიმდევრებს ინარჩუნებს.'],['მხოლოდ ფასებს',0,'l1','მხოლოდ ფასები მოსაწყენია — ადამიანებს ისტორიები აინტერესებთ.'],['დღეში 20 პოსტს',0,'c1','ზედმეტი პოსტი აღიზიანებს. ხარისხი რაოდენობაზე მნიშვნელოვანია.']]),
+    T('მეზობელმა დიდმა მაღაზიამ ფასები შეამცირა. რას იზამ?',[['ყურადღებას გავამახვილებ იმაზე, რაც მას არ აქვს: მყუდროება, კლუბი, პირადი რჩევები',2,'c2r1','შენი განსხვავებულობა შენი მთავარი უპირატესობაა.'],['ჩვენც ფასებს მკვეთრად დავწევთ',0,'l1','პატარა მაღაზია ფასების ომს დიდ კონკურენტთან ძნელად მოიგებს.'],['მფლობელს დახურვას ვურჩევ',0,'e1','დანებება ადრეა — ჯერ საკუთარი ძლიერი მხარეები გამოიყენე.']])]}
+  ],
+  sh:[
+   T('რა არის „სამიზნე აუდიტორია“?',[['ადამიანების ჯგუფი, ვისთვისაც პროდუქტი ყველაზე მეტად არის განკუთვნილი',2,'c2','სწორია — მაგალითად, „15–18 წლის მოსწავლეები, ვისაც სპორტი უყვარს“.'],['ყველა, ვინც რეკლამას ნახავს',0,'l1','რეკლამას ბევრი ნახავს, აუდიტორია კი კონკრეტული ჯგუფია.'],['კომპანიის თანამშრომლები',0,'c1','თანამშრომლები პროდუქტს ქმნიან, ის კი მომხმარებლებისთვისაა.']]),
+   T('ორ რეკლამას შორის უნდა აირჩიო. როგორ გადაწყვეტ, რომელი ჯობია?',[['ორივეს პატარა ჯგუფზე გამოვცდი და შედეგებს შევადარებ',2,'l2c1','ამას „A/B ტესტს“ ეძახიან — მარკეტოლოგების საყვარელი ინსტრუმენტია.'],['ავირჩევ იმას, რომელიც მე მომწონს',0,'e1','შენი გემოვნება შეიძლება აუდიტორიისას არ ემთხვეოდეს.'],['ორივეს ერთად გამოვაქვეყნებ ტესტის გარეშე',1,'r1','შეიძლება, მაგრამ ვერ გაიგებ, რომელმა იმუშავა.']]),
+   T('ბლოგერი გთავაზობს, პროდუქტი ისე აქოს, რომ არ თქვას, რომ ეს რეკლამაა. რას იზამ?',[['უარს ვიტყვი — რეკლამა გულწრფელად უნდა იყოს მონიშნული',2,'e2c1','გულწრფელობა აუდიტორიის ნდობას იცავს.'],['დავთანხმდები — ასე უფრო ბუნებრივი იქნება',0,'c1','აუდიტორიის შეცდომაში შეყვანა ბრენდის რეპუტაციას აზიანებს.'],['ჯერ უფროსს ვკითხავ',1,'m1','კონსულტაცია კარგია, მაგრამ აქ პასუხი ცხადია.']]),
+   T('პოსტს 1000 ნახვა და მხოლოდ 5 მოწონება აქვს. რას ნიშნავს ეს?',[['ბევრმა ნახა, მაგრამ შინაარსი ვერ დააინტერესა',2,'l2c1','სწორი ანალიზია — შემდეგ პოსტში იდეა უნდა შეიცვალოს.'],['პოსტი წარმატებულია',0,'c1','ნახვა ბევრია, მაგრამ ჩართულობა ძალიან დაბალი.'],['მოწონებებს მნიშვნელობა არ აქვს',1,'l1','მოწონება ერთ-ერთი ნიშანია, რომ შინაარსი მოეწონათ.']]),
+   T('იდეების შეხვედრაზე რომელი წესი ჯობია?',[['ჯერ ყველა იდეას კრიტიკის გარეშე ჩავიწერთ, მერე შევარჩევთ',2,'r2m1','ასე ადამიანები თავისუფლად ფიქრობენ და მეტი იდეა ჩნდება.'],['ცუდ იდეებს მაშინვე უარვყოფთ',0,'e1','სწრაფი კრიტიკა ადამიანებს აჩუმებს.'],['იდეებს მხოლოდ მენეჯერი ამბობს',0,'m1','საუკეთესო იდეა ნებისმიერისგან შეიძლება მოვიდეს.']]),
+   T('რეკლამისთვის რომელ ფოტოს გამოიყენებ?',[['ჩვენ მიერ გადაღებულს ან ავტორის ნებართვით მიღებულს',2,'c2e1','სხვისი ფოტოს უნებართვოდ გამოყენება ავტორის უფლებების დარღვევაა.'],['ინტერნეტიდან ნებისმიერს',0,'c1','ფოტოს ავტორს უფლებები აქვს — ნებართვა აუცილებელია.'],['არანაირს',1,'r1','შეიძლება, მაგრამ ვიზუალი ყურადღებას უკეთ იპყრობს.']]),
+   T('მომხმარებელი წერს, რომ პროდუქტი დაზიანებული მიიღო. რას იზამ?',[['ბოდიშს მოვუხდი და პროდუქტს შევუცვლი',2,'e2m1','კარგი მომსახურება უკმაყოფილო მომხმარებელს ერთგულად აქცევს.'],['დავუმტკიცებ, რომ ჩვენი ბრალი არ არის',0,'m1','კამათი სიტუაციას აუარესებს.'],['არ ვუპასუხებ',0,'e1','უპასუხობა მასაც და სხვებსაც გააბრაზებს.']]),
+   T('რა არის კარგი რეკლამის მთავარი თვისება?',[['მარტივად ამბობს, რატომ სჭირდება ადამიანს ეს პროდუქტი',2,'m2c1','მკაფიო სარგებელი ეფექტური რეკლამის საფუძველია.'],['ბევრი ტექსტი',0,'m1','გრძელ ტექსტს ცოტა ვინმე კითხულობს.'],['ხმამაღალი მუსიკა',0,'r1','მუსიკა ყურადღებას იპყრობს, მაგრამ შეტყობინება მაინც მკაფიო უნდა იყოს.']])
+  ]}
+];
+const KEY={c:'crit',r:'crea',e:'emo',l:'logic',m:'comm'};
+const gains=s=>[...s.matchAll(/([crelm])(\d)/g)].map(m=>[KEY[m[1]],+m[2]]);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const ME=[
+ {id:'giorgi',n:'გიორგი ბერიძე',r:'ვებ-დეველოპერი',p:'prog',y:9,at:'ფინტექ სტარტაპი, თბილისი',b:'ვებ-აპლიკაციებს ვქმნი, რომლებსაც ყოველდღე ათასობით ადამიანი იყენებს. პროგრამირება სკოლაში, თამაშების მოდიფიკაციით დავიწყე.',tags:['JavaScript','ვებ-აპლიკაციები','პირველი ნაბიჯები IT-ში'],learn:['როგორ გამოიყურება პროგრამისტის სამუშაო დღე','რომელი ენით დაიწყო და რატომ','როგორ ააწყო პირველი პორტფოლიო'],bg:'#B8E5CF',sk:'#e9b48f',hr:'#2b211c',hs:0,sh:'#F4B942'},
+ {id:'ana',n:'ანა კაპანაძე',r:'მობილური აპლიკაციების დეველოპერი',p:'prog',y:6,at:'ციფრული სააგენტო',b:'ვაკეთებ აპლიკაციებს iOS-ისა და Android-ისთვის. მიყვარს, როცა რთული პრობლემა მარტივ და ლამაზ ეკრანად იქცევა.',tags:['მობილური აპები','UI ლოგიკა','გუნდური მუშაობა'],learn:['რით განსხვავდება ვებ და მობილური დეველოპმენტი','როგორ ისწავლო დამოუკიდებლად','რა უნარებს ეძებენ დამსაქმებლები'],bg:'#F4B9C8',sk:'#f1c6a2',hr:'#5a3825',hs:1,sh:'#282828'},
+ {id:'nika',n:'ნიკა ჯაფარიძე',r:'არქიტექტორი',p:'arch',y:12,at:'საპროექტო ბიურო',b:'ვაპროექტებ საცხოვრებელ სახლებს, რომლებიც ბუნებას ერგება. ჩემთვის საუკეთესო პროექტი ისაა, სადაც ადამიანი თავს სახლში გრძნობს.',tags:['საცხოვრებელი სახლები','მდგრადი დიზაინი','ესკიზი და მაკეტი'],learn:['როგორ იბადება პროექტი ესკიზიდან მშენებლობამდე','რა სჭირდება არქიტექტურის ფაკულტეტზე ჩაბარებას','როგორ ვმუშაობთ დამკვეთთან'],bg:'#F4B942',sk:'#d9a07a',hr:'#1f1f1f',hs:3,sh:'#B8E5CF'},
+ {id:'tamar',n:'თამარ ლომიძე',r:'ურბანისტი-არქიტექტორი',p:'arch',y:8,at:'ქალაქის დაგეგმარების სტუდია',b:'ვმუშაობ საჯარო სივრცეებზე: სკვერებზე, ქუჩებსა და სკოლის ეზოებზე. მჯერა, რომ კარგი ქალაქი ყველასთვის კომფორტულია.',tags:['საჯარო სივრცეები','ურბანული დიზაინი','კვლევა'],learn:['რას აკეთებს ურბანისტი','როგორ ცვლის დიზაინი ქალაქის ცხოვრებას','როგორ ვიკვლევთ ადამიანების საჭიროებებს'],bg:'#B8E5CF',sk:'#f0c8a8',hr:'#8a4b2a',hs:2,sh:'#F4B9C8'},
+ {id:'salome',n:'სალომე გელაშვილი',r:'ბრენდ-მენეჯერი',p:'mkt',y:7,at:'ქართული სასმელების ბრენდი',b:'ბრენდებს ვეხმარები, რომ ადამიანებს გულწრფელად ესაუბრონ. ჩემი პირველი კამპანია სტუდენტობისას, უნივერსიტეტის ღონისძიებისთვის შევქმენი.',tags:['ბრენდინგი','კამპანიები','სოციალური მედია'],learn:['როგორ იქმნება კამპანია იდეიდან შედეგამდე','როგორ ვიგებთ, რა სურს აუდიტორიას','რა უნდა იცოდე მარკეტინგის დასაწყებად'],bg:'#F4B9C8',sk:'#e7b391',hr:'#2b211c',hs:1,sh:'#F4B942'},
+ {id:'davit',n:'დავით ხუციშვილი',r:'ციფრული მარკეტინგის სპეციალისტი',p:'mkt',y:5,at:'ელ-კომერციის კომპანია',b:'ციფრულ კამპანიებს ვგეგმავ და შედეგებს რიცხვებით ვაფასებ. მარკეტინგში კრეატიულობა და ანალიზი ერთმანეთს ავსებს.',tags:['ციფრული რეკლამა','ანალიტიკა','კონტენტი'],learn:['როგორ ვზომავთ კამპანიის წარმატებას','რა ინსტრუმენტებს ვიყენებთ ყოველდღე','როგორ ავაწყოთ პირველი მცირე კამპანია'],bg:'#F4B942',sk:'#c98f6a',hr:'#3a2a20',hs:0,sh:'#F4B9C8'}
+];
+const LE=[
+ {id:'l1',m:'nika',t:'როგორ იბადება სახლის პროექტი: ესკიზიდან მშენებლობამდე',d:'17',mo:'დეკ',tm:'18:00'},
+ {id:'l2',m:'giorgi',t:'ჩემი პირველი კოდი: რას აკეთებს ვებ-დეველოპერი ყოველდღე',d:'20',mo:'დეკ',tm:'17:00'},
+ {id:'l3',m:'salome',t:'ბრენდი, რომელიც ახალგაზრდებს ესაუბრება',d:'24',mo:'დეკ',tm:'18:30'}
+];
+
+/* ---------- STATE (front-end only) ---------- */
+const S={skills:{crit:68,crea:81,emo:72,logic:59,comm:64},prev:null,done:{mkt:{s:83,w:'2 დღის წინ'}},reg:new Set(['l1']),sim:{ph:'select'},lastSc:{},tab:'overview',filter:'all',
+ chat:[{u:'ასისტენტი',as:1,t:'მოგესალმებით! ლექციის ბოლოს მენტორი კითხვებს უპასუხებს. კითხვები „კითხვების“ ველში დაწერეთ.'},{u:'მოსწავლე #214',t:'რომელ პროგრამაში აკეთებთ 3D მოდელებს?'},{u:'მოსწავლე #087',t:'ძალიან საინტერესოა, მადლობა!'},{u:'მოსწავლე #132',t:'ხატვა აუცილებლად კარგად უნდა იცოდე?'}],
+ qs:[{t:'რამდენი წელი სწავლობთ არქიტექტორად?',v:14,me:0},{t:'შეიძლება არქიტექტორი გახდე, თუ მათემატიკა ცოტა გიჭირს?',v:9,me:0},{t:'რა იყო თქვენი პირველი პროექტი?',v:5,me:0}]};
+
+const prof=id=>PR.find(p=>p.id===id), men=id=>ME.find(m=>m.id===id), skn=id=>SK.find(s=>s.id===id).n;
+const match=p=>Math.round(Object.entries(p.w).reduce((a,[k,w])=>a+S.skills[k]*w,0)+(p.id==='arch'?6:p.id==='mkt'?4:2));
+const ranked=()=>PR.map(p=>({...p,m:Math.min(98,match(p))})).sort((a,b)=>b.m-a.m);
+const sorted=()=>SK.map(s=>({...s,v:S.skills[s.id]})).sort((a,b)=>b.v-a.v);
+
+/* ---------- SMALL RENDERERS ---------- */
+function avatar(m){
+ const hair=[`<path d="M24 34c0-12 8-18 16-18s16 6 16 18c-4-6-10-8-16-8s-12 2-16 8z" fill="${m.hr}"/>`,
+  `<path d="M22 40c0-16 8-24 18-24s18 8 18 24v20h-6V38c-4-6-8-8-12-8s-8 2-12 8v22h-6z" fill="${m.hr}"/>`,
+  `<circle cx="40" cy="13" r="7" fill="${m.hr}"/><path d="M24 36c0-12 8-19 16-19s16 7 16 19c-5-7-10-9-16-9s-11 2-16 9z" fill="${m.hr}"/>`,
+  `<g fill="${m.hr}"><circle cx="28" cy="27" r="7"/><circle cx="36" cy="21" r="7"/><circle cx="45" cy="21" r="7"/><circle cx="52" cy="27" r="7"/></g>`][m.hs];
+ return `<svg viewBox="0 0 80 80" class="av" role="img" aria-label="${esc(m.n)}"><circle cx="40" cy="40" r="40" fill="${m.bg}"/>${m.hs===1?hair:''}<path d="M14 80c2-14 12-20 26-20s24 6 26 20z" fill="${m.sh}" stroke="#282828" stroke-width="2"/><rect x="35" y="50" width="10" height="12" rx="4" fill="${m.sk}"/><circle cx="40" cy="38" r="15" fill="${m.sk}" stroke="#282828" stroke-width="2"/>${m.hs!==1?hair:''}<circle cx="34.5" cy="39" r="1.8" fill="#282828"/><circle cx="45.5" cy="39" r="1.8" fill="#282828"/><path d="M35 45c3 3 7 3 10 0" fill="none" stroke="#282828" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+function ring(p,col='var(--yel)',label=''){
+ const r=48,c=2*Math.PI*r;
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--soft)" stroke-width="14"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 60 60)" stroke-linecap="round"/><circle cx="60" cy="60" r="${r+8}" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="60" cy="60" r="${r-8}" fill="none" stroke="var(--line)" stroke-width="2"/><text x="60" y="${label?62:68}" text-anchor="middle" font-size="${label?24:26}" font-weight="900" fill="currentColor">${label||Math.round(p)+'%'}</text></svg>`;
+}
+function radar(sk,{prev=null,big=true}={}){
+ const W=big?470:300,H=big?340:250,cx=W/2,cy=big?178:128,R=big?112:96;
+ const pt=(i,v)=>{const a=(-90+i*72)*Math.PI/180;return[cx+Math.cos(a)*R*v/100,cy+Math.sin(a)*R*v/100]};
+ const poly=vals=>vals.map((v,i)=>pt(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
+ let g=[25,50,75,100].map(v=>`<polygon points="${poly(SK.map(()=>v))}" fill="${v===100?'var(--soft)':'none'}" stroke="var(--line)" stroke-opacity="${v===100?1:.25}" stroke-width="${v===100?2:1.5}"/>`).join('');
+ g+=SK.map((s,i)=>{const[x,y]=pt(i,100);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)" stroke-opacity=".25" stroke-width="1.5"/>`}).join('');
+ if(prev)g+=`<polygon points="${poly(SK.map(s=>prev[s.id]))}" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/>`;
+ g+=`<polygon points="${poly(SK.map(s=>sk[s.id]))}" fill="#F4B942" fill-opacity=".85" stroke="#282828" stroke-width="2.5" stroke-linejoin="round"/>`;
+ g+=SK.map((s,i)=>{const[x,y]=pt(i,sk[s.id]);return`<circle cx="${x}" cy="${y}" r="5" fill="#F4B9C8" stroke="#282828" stroke-width="2"/>`}).join('');
+ if(big)g+=SK.map((s,i)=>{const[x,y]=pt(i,122);const an=x<cx-8?'end':x>cx+8?'start':'middle';const yy=i===0?y-10:y>cy+20?y+12:y+2;return`<text x="${x}" y="${yy}" text-anchor="${an}" font-size="15" font-weight="700" fill="currentColor">${s.n}<tspan x="${x}" dy="19" font-size="15" font-weight="900">${sk[s.id]}</tspan></text>`}).join('');
+ return `<svg class="radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="უნარების რადარ-დიაგრამა">${g}</svg>`;
+}
+const meter=(v,cls='')=>`<div class="meter ${cls}" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div>`;
+const demo='<p class="demo">პროტოტიპი: სახელები, შედეგები და მენტორები გამოგონილი, სადემონსტრაციო მონაცემებია.</p>';
+function lectRow(l){const m=men(l.m),on=S.reg.has(l.id);return `<div class="lect"><div class="dt">${l.d}<small>${l.mo} · ${l.tm}</small></div><div class="grow"><strong>${l.t}</strong><div class="mut" style="font-size:14px">${m.n} · ${m.r}</div></div><button class="btn sm ${on?'':'y'}" data-act="reg" data-arg="${l.id}" aria-pressed="${on}">${on?ic('check')+' დარეგისტრირებული':'რეგისტრაცია'}</button></div>`}
+function mentorCard(m){const p=prof(m.p);return `<article class="card mc">${avatar(m)}<div><h3 style="margin:6px 0 2px">${m.n}</h3><span class="chip ${p.c}" style="font-size:13px">${ic(p.i,'width:16px;height:16px')} ${m.r}</span></div><p class="mut" style="margin:6px 0 0;font-size:15px">${m.b}</p><div class="tags">${m.tags.map(t=>`<span class="chip">${t}</span>`).join('')}</div><a class="btn sm" href="#mentor-${m.id}" data-go="mentor-${m.id}">პროფილის ნახვა ${ic('arrow')}</a></article>`}
+
+/* ---------- VIEWS ---------- */
+const V={};
+V.dashboard=()=>{
+ const n=Object.keys(S.done).length, rk=ranked(), top=sorted(), recM=ME.filter(m=>m.p===rk[0].id).concat(ME.filter(m=>m.p===rk[1].id)).slice(0,3), next=LE.find(l=>S.reg.has(l.id))||LE[0];
+ const avg=n?Math.round(Object.values(S.done).reduce((a,d)=>a+d.s,0)/n):0;
+ return `<div class="wrap page"><div class="bento">
+ <section class="card yel welcome s8" style="display:flex;flex-direction:column;justify-content:center"><span class="chip" style="align-self:flex-start">10 კლასი · ჩემი სივრცე</span><h1 style="margin:14px 0 10px">გამარჯობა, მარიამ!</h1><p style="font-size:18px;max-width:30em">შენი აღმოჩენების გზა გრძელდება. ${n<3?`დარჩა ${3-n} პროფესია, რომელიც ჯერ არ გამოგიცდია.`:'სამივე პროფესია გამოცდილი გაქვს — შეადარე შედეგები!'}</p><div class="row"><a href="#simulator" data-go="simulator" class="btn pri">${ic('sim')} სიმულატორზე გადასვლა</a><a href="#skills" data-go="skills" class="btn">უნარების პროფილი</a></div></section>
+ <section class="card s4"><h3>შენი პროგრესი</h3><div class="ringbox">${ring(n/3*100,'#B8E5CF',n+'/3')}<div><strong>გამოცდილი პროფესიები</strong><div class="mut" style="font-size:14px">თითოეული სიმულაცია ახლებურად ავსებს შენს რუკას</div></div></div><div class="kv"><span>საშუალო შედეგი</span><b>${avg}%</b><span>ლექციებზე რეგისტრაცია</span><b>${S.reg.size}</b><span>ძლიერი მხარე</span><b>${top[0].n}</b></div></section>
+ <section class="card s5"><div class="row" style="justify-content:space-between"><h3 style="margin:0">უნარების რუკა</h3><a href="#skills" data-go="skills" class="btn sm">სრულად ${ic('arrow')}</a></div>${radar(S.skills,{big:false,prev:S.prev})}<div class="row">${top.slice(0,2).map(s=>`<span class="chip mint">${ic('star','width:16px;height:16px')} ${s.n}</span>`).join('')}</div></section>
+ <section class="card s7"><h3>შენთვის რეკომენდებული პროფესიები</h3><div class="list">${rk.map(p=>`<div class="li"><span class="badge ${p.c}">${ic(p.i)}</span><div class="grow"><div class="row" style="justify-content:space-between"><strong>${p.n}</strong><span class="mut" style="font-size:14px">${S.done[p.id]?'გამოცდილი · '+S.done[p.id].s+'%':'ჯერ არ გამოგიცდია'}</span></div><div class="row" style="flex-wrap:nowrap;margin-top:6px">${meter(p.m,p.c==='mint'?'m':p.c==='pink'?'p':'')}<b style="min-width:44px;text-align:end">${p.m}%</b></div></div><button class="btn sm" data-act="prof" data-arg="${p.id}" aria-label="${p.n} — სიმულაცია">${ic('arrow')}</button></div>`).join('')}</div><p class="note" style="margin:12px 0 0">შესაბამისობა გამოითვლება შენი უნარების პროფილიდან.</p></section>
+ <section class="card mint s4"><h3>სწრაფი სტარტი</h3><p class="mut" style="font-size:15px">აირჩიე პროფესია და გაიარე 10 მოკლე დავალება.</p><div class="qa">${PR.map(p=>`<button data-act="prof" data-arg="${p.id}">${ic(p.i,'width:28px;height:28px')}${p.id==='mkt'?'მარკეტინგი':p.n}</button>`).join('')}</div></section>
+ <section class="card pink s4"><h3>უახლოესი ლექცია</h3><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="dt">${next.d}<small>${next.mo} · ${next.tm}</small></div><div><strong>${next.t}</strong><div style="font-size:14px">${men(next.m).n}</div></div></div><div class="row" style="margin-top:14px"><a href="#lecture" data-go="lecture" class="btn sm pri">${ic('video')} ლექციის ოთახი</a><a href="#mentors" data-go="mentors" class="btn sm">განრიგი</a></div></section>
+ <section class="card s4"><h3>ბოლო შედეგები</h3><div class="list">${Object.entries(S.done).map(([id,d])=>{const p=prof(id);return `<div class="li"><span class="badge ${p.c}">${ic(p.i)}</span><div class="grow"><strong>${p.n}</strong><div class="mut" style="font-size:14px">${d.w}</div></div><b>${d.s}%</b></div>`}).join('')||'<p class="mut">ჯერ შედეგები არ გაქვს.</p>'}</div></section>
+ <section class="card s12"><div class="row" style="justify-content:space-between;margin-bottom:16px"><h3 style="margin:0">მენტორები შენთვის</h3><a href="#mentors" data-go="mentors" class="btn sm">ყველა მენტორი ${ic('arrow')}</a></div><div class="mgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))">${recM.map(mentorCard).join('')}</div></section>
+ </div>${demo}</div>`;
+};
+
+V.simulator=()=>{
+ const s=S.sim;
+ if(s.ph==='select')return `<div class="wrap page"><div class="ph"><div><h1>AI კარიერის სიმულატორი</h1><p class="mut">აირჩიე პროფესია და გაიარე 10 მოკლე დავალება. ყოველ პროფესიას სამი სცენარი აქვს, დავალებები კი ყოველ ჯერზე სხვა თანმიმდევრობით მოდის.</p></div></div>
+ <div class="bento">${PR.map(p=>`<article class="card pc ${p.c} s4"><span class="badge">${ic(p.i)}</span><div class="row" style="justify-content:space-between"><h3 style="margin:0">${p.n}</h3>${S.done[p.id]?`<span class="chip">${ic('check','width:16px;height:16px')} ${S.done[p.id].s}%</span>`:''}</div><p style="margin-top:10px">${p.d}</p><div class="row" style="margin-bottom:16px"><span class="chip">3 სცენარი</span><span class="chip">10 დავალება</span><span class="chip">~10 წუთი</span></div><button class="btn pri" data-act="prof" data-arg="${p.id}">${S.done[p.id]?'ხელახლა ცდა':'არჩევა'} ${ic('arrow')}</button></article>`).join('')}</div>
+ <p class="demo">ამ პროტოტიპში სიმულაციები წინასწარ მომზადებულ სცენარებს იყენებს. სრულ ვერსიაში სიტუაციებს AI შექმნის.</p></div>`;
+ const p=prof(s.p), sc=p.sc[s.sc];
+ if(s.ph==='intro')return `<div class="wrap page"><button class="back" data-act="simHome">${ic('back')} ყველა პროფესია</button><div class="bento">
+ <section class="card ${p.c} s7"><span class="badge">${ic(p.i)}</span><h1 style="font-size:clamp(30px,4vw,46px)">${p.n}</h1><p style="font-size:18px">${p.d}</p><h3>რას აკეთებს ყოველდღე</h3><ul style="padding-inline-start:20px;margin:0 0 16px">${p.day.map(d=>`<li>${d}</li>`).join('')}</ul><div class="row">${p.sk.map(k=>`<span class="chip">${skn(k)}</span>`).join('')}</div></section>
+ <section class="card s5" style="display:flex;flex-direction:column"><span class="chip" style="align-self:flex-start">${ic('star','width:16px;height:16px')} შენი სცენარი</span><h2 style="font-size:28px;margin-top:12px">${sc.t}</h2><p>${sc.x}</p>
+ <div class="kv" style="margin:0 0 18px"><span>დავალებები</span><b>10</b><span>ხანგრძლივობა</span><b>~10 წუთი</b><span>შედეგი</span><b>უკუკავშირი + უნარები</b></div>
+ <label class="lb">აირჩიე სცენარი</label><div class="slots">${p.sc.map((x,i)=>`<button data-act="pickSc" data-arg="${i}" aria-pressed="${i===s.sc}">${x.t}</button>`).join('')}</div>
+ <div class="row" style="margin-top:auto"><button class="btn pri" data-act="start">დაიწყე სიმულაცია ${ic('arrow')}</button><button class="btn sm" data-act="shuffleSc">შემთხვევითი სცენარი</button></div></section>
+ <section class="card s12"><h3>${p.n} — მენტორები ამ სფეროდან</h3><div class="mgrid">${ME.filter(m=>m.p===p.id).map(mentorCard).join('')}</div></section></div></div>`;
+ if(s.ph==='task'){
+  const it=s.list[s.i], t=it.t, N=s.list.length, best=t.o.findIndex(o=>o[1]===2), ch=s.conf?t.o[s.sel]:null;
+  const fbHead=ch?(ch[1]===2?['mint','შესანიშნავი არჩევანი!']:ch[1]===1?['yel','ნაწილობრივ სწორია']:['pink','სხვა გზა უკეთესი იქნებოდა']):null;
+  return `<div class="wrap page"><button class="back" data-act="simHome">${ic('back')} სიმულაციიდან გასვლა</button>
+  <div class="prog"><span class="chip ${p.c}">${ic(p.i,'width:16px;height:16px')} ${p.n}</span>${meter(Math.round((s.i+(s.conf?1:0))/N*100),p.c==='mint'?'m':p.c==='pink'?'p':'')}<b>დავალება ${s.i+1} / ${N}</b></div>
+  <div class="dots" aria-hidden="true">${s.list.map((x,j)=>`<i class="${j<s.i?'q'+t0(s,j):j===s.i?'cur':''}"></i>`).join('')}</div>
+  <div class="bento"><section class="card scen s7"><span class="mut" style="font-weight:700">${ic(p.i,'width:16px;height:16px;vertical-align:-3px')} სცენარი: ${sc.t}</span><h2 style="font-size:clamp(24px,3vw,32px);margin-top:8px">${t.q}</h2>${t.code?`<pre class="code">${esc(t.code)}</pre>`:''}<div class="mock" style="margin:6px 0 14px;font-size:15px"><strong>კონტექსტი:</strong> ${sc.x}</div><p class="mut" style="font-size:15px;margin:0">აირჩიე ერთი პასუხი და დაადასტურე. პასუხის შემდეგ მაშინვე ნახავ უკუკავშირს.</p></section>
+  <section class="card s5"><h3>რას იზამ?</h3><div class="choices" role="group" aria-label="პასუხის ვარიანტები">${it.ord.map((oi,k)=>`<button class="choice${s.conf&&oi===best&&s.sel!==best?' best':''}" data-act="pick" data-arg="${oi}" aria-pressed="${s.sel===oi}" ${s.conf?'disabled':''}><span class="k">${s.conf&&oi===best?ic('check','width:18px;height:18px'):'აბგ'[k]}</span><span>${t.o[oi][0]}</span></button>`).join('')}</div>
+  ${ch?`<div class="fb ${fbHead[0]}" id="fb" role="status"><strong>${fbHead[1]}</strong><div>${ch[3]}</div>${ch[1]<2?`<div style="margin-top:6px;font-size:14px"><strong>უკეთესი ვარიანტი:</strong> ${t.o[best][0]}</div>`:''}<div class="row" style="margin-top:8px">${gains(ch[2]).map(([k,v])=>`<span class="chip" style="font-size:12px">${skn(k)} +${v}</span>`).join('')}</div></div>`:''}
+  <label class="lb" for="why">რატომ აირჩიე ეს გზა? <span class="mut" style="font-weight:500">(არასავალდებულო)</span></label><textarea id="why" rows="2" placeholder="მოკლედ დაწერე შენი აზრი…">${esc(s.draft||'')}</textarea>
+  <button class="btn pri" id="nextBtn" data-act="next" style="margin-top:16px;width:100%" ${s.sel==null?'disabled':''}>${!s.conf?'პასუხის დადასტურება':s.i<N-1?'შემდეგი დავალება':'დასრულება და შედეგი'} ${ic('arrow')}</button></section></div></div>`;
+ }
+ /* result */
+ const r=s.res;
+ return `<div class="wrap page res"><div class="bento">
+ <section class="card ${p.c} s8" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div style="width:130px;flex:none">${ring(r.score,'#282828')}</div><div style="flex:1 1 260px"><span class="chip">${p.n} · ${sc.t}</span><h1 style="margin:12px 0 8px">${r.score>=80?'შესანიშნავი გამოცდილება!':r.score>=50?'კარგი დასაწყისია!':'ყოველი ცდა გასწავლის!'}</h1><p style="margin:0">${r.n}-დან ${r.best} დავალებაში საუკეთესო გადაწყვეტილება მიიღე. ${r.score>=80?'შენი ფიქრის წესი ამ პროფესიას ძალიან ჰგავს.':r.score>=50?'ბევრი რამ სწორად გააკეთე, ზოგან კი სხვა გზაც არსებობდა.':'სცადე სხვა სცენარი ან სხვა პროფესია და შეადარე შედეგები.'}</p></div></section>
+ <section class="card s4"><h3>გამოვლენილი უნარები</h3><div class="list">${r.gain.map(([k,v])=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${skn(k)}</span><span class="delta">+${v}</span></div>`).join('')}</div><a href="#skills" data-go="skills" class="btn sm y" style="margin-top:16px">${ic('skill')} პროფილში ნახვა</a></section>
+ <section class="card mint s6"><h3>${ic('check')} რა გამოვიდა კარგად</h3><ul>${r.good.map(t=>`<li>${t}</li>`).join('')||'<li>შენ ბოლომდე გაიარე სიმულაცია — ეს უკვე პირველი ნაბიჯია.</li>'}</ul></section>
+ <section class="card yel s6"><h3>${ic('bulb')} რა შეიძლებოდა სხვაგვარად</h3><ul>${r.imp.map(t=>`<li>${t}</li>`).join('')||'<li>ყველა დავალებაში საუკეთესო გზა აირჩიე. სცადე სხვა სცენარიც!</li>'}</ul></section>
+ <section class="card s12"><h3>შენი პასუხები</h3><div class="list">${s.list.map((it,i)=>{const o=it.t.o[s.ans[i]];return `<div class="li" style="align-items:flex-start"><span class="badge ${o[1]===2?'mint':o[1]===1?'yel':'pink'}" style="font-weight:900">${i+1}</span><div class="grow"><strong>${it.t.q}</strong><div style="font-size:15px">${o[0]}</div>${s.com[i]?`<div class="mut" style="font-size:14px;margin-top:4px">შენი კომენტარი: „${esc(s.com[i])}“</div>`:''}</div></div>`}).join('')}</div>
+ <div class="row" style="margin-top:20px"><button class="btn pri" data-act="again">სხვა სცენარის ცდა ${ic('arrow')}</button><button class="btn" data-act="simHome">სხვა პროფესია</button><a href="#mentors" data-go="mentors" class="btn">${ic('users')} ჰკითხე მენტორს</a></div></section>
+ </div><p class="demo">უკუკავშირი სადემონსტრაციოა და არ წარმოადგენს მეცნიერულად ვალიდირებულ შეფასებას.</p></div>`;
+};
+const t0=(s,j)=>s.list[j].t.o[s.ans[j]][1];
+const rndSc=(id,not)=>{const n=prof(id).sc.length;let k;do{k=Math.floor(Math.random()*n)}while(n>1&&k===not);return k};
+
+
+V.skills=()=>{
+ const t=S.tab, srt=sorted(), str=srt.slice(0,2), weak=srt.slice(-2).reverse(), rk=ranked();
+ const tabs=[['overview','მიმოხილვა'],['scores','ქულები და პროგრესი'],['grow','განვითარების რჩევები']];
+ let body='';
+ if(t==='overview')body=`<div class="bento"><section class="card s7"><div class="row" style="justify-content:space-between"><h3 style="margin:0">უნარების რადარი</h3>${S.prev?`<span class="note">წყვეტილი ხაზი — ბოლო სიმულაციამდე</span>`:''}</div>${radar(S.skills,{prev:S.prev})}</section>
+ <section class="s5" style="display:grid;gap:18px"><div class="card mint"><h3>${ic('star')} ძლიერი მხარეები</h3>${str.map(s=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><strong>${s.n}</strong><b>${s.v}</b></div><div style="font-size:15px">${s.d}</div></div>`).join('')}</div><div class="card pink"><h3>${ic('up')} გასავითარებელი უნარები</h3>${weak.map(s=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><strong>${s.n}</strong><b>${s.v}</b></div><div style="font-size:15px">${s.d}</div></div>`).join('')}<button class="btn sm" data-act="tab" data-arg="grow">რჩევების ნახვა ${ic('arrow')}</button></div></section>
+ <section class="card s12"><h3>რეკომენდებული პროფესიები</h3><div class="bento">${rk.map((p,i)=>`<div class="card ${i===0?p.c:''} s4" style="box-shadow:none"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="badge" style="margin:0">${ic(p.i)}</span><b style="font-size:28px">${p.m}%</b></div><h3 style="margin:12px 0 6px">${p.n}</h3><p class="mut" style="font-size:14px">ეყრდნობა: ${p.sk.map(skn).join(', ')}</p><button class="btn sm" data-act="prof" data-arg="${p.id}">სიმულაცია ${ic('arrow')}</button></div>`).join('')}</div></section></div>`;
+ if(t==='scores')body=`<div class="bento"><section class="card s8">${SK.map(s=>{const v=S.skills[s.id],d=S.prev?v-S.prev[s.id]:0;return `<div class="sk"><div class="top2"><div><strong>${s.n}</strong> ${d>0?`<span class="delta">+${d}</span>`:''}<div class="mut" style="font-size:14px">${s.d}</div></div><b class="v">${v}</b></div>${meter(v,v>=75?'m':v<65?'p':'')}</div>`}).join('')}</section>
+ <section class="s4" style="display:grid;gap:18px;align-content:start"><div class="card yel"><h3>საერთო ინდექსი</h3><div class="ringbox">${ring(Math.round(SK.reduce((a,s)=>a+S.skills[s.id],0)/5),'#282828')}<div style="font-size:15px">ხუთივე უნარის საშუალო მაჩვენებელი</div></div></div><div class="card"><h3>გავლილი სიმულაციები</h3><div class="list">${Object.entries(S.done).map(([id,d])=>`<div class="row" style="justify-content:space-between"><span>${prof(id).n}</span><b>${d.s}%</b></div>`).join('')}</div><a href="#simulator" data-go="simulator" class="btn sm" style="margin-top:14px">ახალი სიმულაცია</a></div></section></div>`;
+ if(t==='grow')body=`<div class="bento">${[...weak,...str].map((s,i)=>`<section class="card ${i<2?'yel':''} s6"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${s.n}</h3>${i<2?'<span class="chip">პრიორიტეტი</span>':'<span class="chip">შენარჩუნება</span>'}</div><p class="mut" style="margin:8px 0 12px;font-size:15px">${s.d}</p><div class="list">${s.a.map(a=>`<div class="li">${ic('bulb')}<span>${a}</span></div>`).join('')}</div></section>`).join('')}</div>`;
+ return `<div class="wrap page"><div class="ph"><div><h1>უნარების პროფილი</h1><p class="mut">შენი პროფილი ივსება ყოველი სიმულაციის შემდეგ. აქ ხედავ ძლიერ მხარეებს, ქულებს და განვითარების გზებს.</p></div><span class="chip pink">${ic('lock','width:16px;height:16px')} ხედავ მხოლოდ შენ</span></div>
+ <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${t===k}" data-act="tab" data-arg="${k}">${l}</button>`).join('')}</div>${body}
+ <div class="warn">${ic('bulb')}<span>ეს სადემონსტრაციო შედეგებია, რომლებიც სიმულაციებში შენს არჩევანს ეფუძნება. ისინი არ არის მეცნიერულად ვალიდირებული ტესტი — გამოიყენე როგორც საფიქრალი და არა როგორც საბოლოო განაჩენი.</span></div></div>`;
+};
+
+V.mentors=()=>{
+ const f=S.filter, list=ME.filter(m=>f==='all'||m.p===f);
+ return `<div class="wrap page"><div class="ph"><div><h1>პროფესიონალი მენტორები</h1><p class="mut">გაიცანი სპეციალისტები, დაუსვი ანონიმური კითხვა და დარეგისტრირდი ჯგუფურ ონლაინ ლექციაზე.</p></div></div>
+ <div class="filters" role="group" aria-label="ფილტრი">${[['all','ყველა'],...PR.map(p=>[p.id,p.n])].map(([k,l])=>`<button data-act="filter" data-arg="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+ <div class="mgrid">${list.map(mentorCard).join('')}</div>
+ <div class="bento" style="margin-top:36px"><section class="card s7"><h2 style="font-size:28px">${ic('cal','width:28px;height:28px;vertical-align:-4px')} ლექციების განრიგი</h2><div class="list">${LE.map(lectRow).join('')}</div></section>
+ <section class="card pink s5"><h2 style="font-size:28px">ანონიმური კითხვა</h2><p style="font-size:15px">შენი სახელი მენტორს არ გამოუჩნდება. პასუხს ლექციის ბოლოს ან შენს სივრცეში ნახავ.</p><form data-form="ask"><label class="lb" for="askTo">ვის ეკითხები?</label><select id="askTo" style="width:100%;font:inherit;font-size:16px;padding:12px;border:2px solid #282828;border-radius:14px;margin-bottom:12px;background:#fff;color:#282828">${ME.map(m=>`<option value="${m.id}">${m.n} — ${m.r}</option>`).join('')}</select><label class="lb" for="askQ">შენი კითხვა</label><textarea id="askQ" rows="4" placeholder="მაგ.: რა უნდა ვისწავლო ახლა, სკოლაში?" style="background:#fff;color:#282828;border-color:#282828"></textarea><button class="btn pri" style="margin-top:14px">${ic('lock')} ანონიმურად გაგზავნა</button></form></section></div>${demo}</div>`;
+};
+
+V.mentor=id=>{
+ const m=men(id); if(!m)return V.mentors();
+ const p=prof(m.p), l=LE.find(x=>x.m===m.id), others=ME.filter(x=>x.p===m.p&&x.id!==m.id);
+ return `<div class="wrap page"><button class="back" data-go="mentors">${ic('back')} ყველა მენტორი</button><div class="bento">
+ <section class="card ${p.c} s8" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div style="width:150px;flex:none">${avatar(m).replace('class="av"','class="av" style="width:150px;height:150px;border-radius:50%;border:2px solid #282828"')}</div><div style="flex:1 1 280px"><span class="chip">${ic(p.i,'width:16px;height:16px')} ${p.n}</span><h1 style="font-size:clamp(30px,4vw,44px);margin:10px 0 4px">${m.n}</h1><p style="font-size:18px;margin:0 0 4px"><strong>${m.r}</strong> · ${m.y} წლის გამოცდილება</p><p class="mut" style="margin:0 0 16px">${m.at}</p><div class="row"><button class="btn pri" data-act="meet" data-arg="${m.id}">${ic('cal')} შეხვედრის მოთხოვნა</button><button class="btn" data-act="scroll" data-arg="mq">${ic('lock')} ანონიმური კითხვა</button></div></div></section>
+ <section class="card s4"><h3>ექსპერტიზა</h3><div class="tags">${m.tags.map(t=>`<span class="chip">${t}</span>`).join('')}</div><h3 style="margin-top:14px">ფორმატები</h3><div class="list"><div class="li">${ic('video')}<span>ჯგუფური ონლაინ ლექცია</span></div><div class="li">${ic('chat')}<span>ანონიმური კითხვა-პასუხი</span></div></div></section>
+ <section class="card s7"><h3>ჩემ შესახებ</h3><p style="font-size:17px">${m.b}</p><h3>რას გაიგებ ჩემგან</h3><div class="list">${m.learn.map(x=>`<div class="li">${ic('check')}<span>${x}</span></div>`).join('')}</div></section>
+ <section class="card yel s5"><h3>შემდეგი ლექცია</h3>${l?lectRow(l):`<p>ახალი ლექცია მალე დაიგეგმება. ჯერჯერობით შეგიძლია შეხვედრა მოითხოვო ან კითხვა დაუსვა.</p>`}</section>
+ <section class="card pink s12" id="mq"><h3>${ic('lock')} ანონიმური კითხვა ${m.n.split(' ')[0]}ს</h3><form data-form="ask" class="row" style="align-items:flex-end"><input type="hidden" id="askTo" value="${m.id}"><div style="flex:1 1 300px"><label class="lb" for="askQ">შენი კითხვა</label><textarea id="askQ" rows="2" placeholder="რისი კითხვა გინდა?" style="background:#fff;color:#282828;border-color:#282828"></textarea></div><button class="btn pri">გაგზავნა ${ic('send')}</button></form></section>
+ ${others.length?`<section class="s12"><h3 style="margin:10px 0 14px">სხვა მენტორები ამ სფეროდან</h3><div class="mgrid">${others.map(mentorCard).join('')}</div></section>`:''}
+ </div>${demo}</div>`;
+};
+
+V.lecture=()=>{
+ const l=LE[0], m=men(l.m);
+ return `<div class="wrap page"><div class="ph"><div><span class="chip">${ic('video','width:16px;height:16px')} ლექციის ოთახი</span><h1 style="margin-top:10px">${l.t}</h1><p class="mut">${m.n} · ${m.r}</p></div><a href="#mentor-${m.id}" data-go="mentor-${m.id}" class="btn">მენტორის პროფილი</a></div>
+ <div class="bento"><section class="s8" style="display:grid;gap:18px;align-content:start"><div class="stage"><span class="live">ეთერში · დემო</span><svg viewBox="0 0 640 360" aria-label="ვიდეოს ადგილი"><rect width="640" height="360" fill="#2f2d2a"/><rect x="40" y="40" width="340" height="230" rx="12" fill="#FFF9EF"/><path d="M90 230 L 90 150 L 150 105 L 210 150 L 210 230 Z" fill="none" stroke="#282828" stroke-width="5" stroke-linejoin="round"/><rect x="132" y="185" width="36" height="45" fill="#F4B942" stroke="#282828" stroke-width="4"/><path d="M250 230 h100 M250 200 h80 M250 170 h100 M250 140 h60" stroke="#282828" stroke-width="6" stroke-linecap="round"/><g transform="translate(440 70)"><circle cx="80" cy="80" r="80" fill="#F4B942"/><circle cx="80" cy="70" r="34" fill="#d9a07a" stroke="#282828" stroke-width="4"/><g fill="#1f1f1f"><circle cx="58" cy="45" r="14"/><circle cx="76" cy="38" r="14"/><circle cx="96" cy="40" r="14"/><circle cx="108" cy="52" r="12"/></g><path d="M20 160c6-36 30-50 60-50s54 14 60 50z" fill="#B8E5CF" stroke="#282828" stroke-width="4"/></g><rect x="40" y="300" width="560" height="10" rx="5" fill="#5a5650"/><rect x="40" y="300" width="230" height="10" rx="5" fill="#F4B942"/></svg></div>
+ <div class="card"><h3>${ic('up')} კითხვები მენტორს</h3><p class="mut" style="font-size:15px">მხარი დაუჭირე კითხვებს, რომლებზეც პასუხი გინდა. ყველაზე პოპულარულს მენტორი ლექციის ბოლოს უპასუხებს.</p>${S.qs.map((q,i)=>`<div class="qrow"><button class="vote" data-act="vote" data-arg="${i}" aria-pressed="${!!q.me}" aria-label="მხარდაჭერა">${ic('up','width:18px;height:18px')}${q.v}</button><span>${esc(q.t)}</span></div>`).join('')}<form data-form="q" class="send" style="margin-top:14px"><input type="text" id="qIn" placeholder="დასვი ანონიმური კითხვა…" aria-label="ახალი კითხვა"><button class="btn sm pri" aria-label="გაგზავნა">${ic('send')}</button></form></div></section>
+ <section class="card s4" style="align-self:start"><h3>${ic('chat')} ჩატი</h3><div class="chat" id="chat">${S.chat.map(c=>`<div class="msg ${c.as?'as':c.me?'me':''}"><b>${esc(c.u)}</b>${esc(c.t)}</div>`).join('')}</div><form data-form="chat" class="send"><input type="text" id="chatIn" placeholder="დაწერე შეტყობინება…" aria-label="შეტყობინება"><button class="btn sm pri" aria-label="გაგზავნა">${ic('send')}</button></form><p class="note" style="margin:10px 0 0">ჩატს ასისტენტი ადევნებს თვალს. სახელის ნაცვლად ჩანს მხოლოდ ანონიმური ნომერი.</p></section></div>${demo}</div>`;
+};
+
+/* ---------- ROUTER ---------- */
+const home=$('#home'), app=$('#app');
+function draw(){
+ let h=location.hash.slice(1)||'home', arg=null;
+ if(h.startsWith('mentor-')){arg=h.slice(7);h='mentor'} else if(!V[h]&&h!=='home')h='home';
+ home.hidden=h!=='home'; app.hidden=h==='home';
+ if(h!=='home')app.innerHTML=V[h](arg);
+ const key=h==='mentor'?'mentors':h;
+ document.querySelectorAll('[data-go]').forEach(a=>{if(a.closest('.nav,.tabbar,.drawer'))a.dataset.go===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ const c=$('#chat'); if(c)c.scrollTop=c.scrollHeight;
+}
+function render(){draw();window.scrollTo(0,0)}
+function go(h){closeMenu();modal(''); if(location.hash.slice(1)===h)render(); else location.hash=h}
+window.addEventListener('hashchange',()=>{modal('');closeMenu();render()});
+
+let tt; function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function closeMenu(){$('#drawer').classList.remove('open')}
+function modal(html){$('#modalRoot').innerHTML=html?`<div class="modal" data-act="closeModal"><div class="card" role="dialog" aria-modal="true">${html}</div></div>`:''}
+
+function finish(){
+ const s=S.sim,p=prof(s.p),gain={},good=[],imp=[];let q=0,best=0;
+ s.list.forEach((it,i)=>{const o=it.t.o[s.ans[i]];q+=o[1];if(o[1]===2){best++;good.push(o[3])}else imp.push(o[3]);gains(o[2]).forEach(([k,v])=>gain[k]=(gain[k]||0)+v)});
+ S.prev={...S.skills};
+ const g=Object.entries(gain).map(([k,v])=>[k,Math.ceil(v/2)]).sort((a,b)=>b[1]-a[1]);
+ g.forEach(([k,v])=>S.skills[k]=Math.min(100,S.skills[k]+v));
+ const score=Math.round(q/(2*s.list.length)*100);
+ S.done[p.id]={s:score,w:'ახლახან'};
+ s.res={score,best,n:s.list.length,good:shuffle(good).slice(0,3),imp:shuffle(imp).slice(0,3),gain:g};
+ s.ph='result';
+}
+
+const A={
+ menu:()=>$('#drawer').classList.add('open'),
+ closeMenu:(a,el,e)=>{if(e.target===el||el.tagName==='BUTTON')closeMenu()},
+ scroll:id=>{const t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},
+ prof:id=>{S.sim={ph:'intro',p:id,sc:rndSc(id,S.lastSc[id])};go('simulator')},
+ simHome:()=>{S.sim={ph:'select'};render()},
+ pickSc:i=>{S.sim.sc=+i;draw()},
+ shuffleSc:()=>{S.sim.sc=rndSc(S.sim.p,S.sim.sc);draw()},
+ again:()=>{const id=S.sim.p;S.sim={ph:'intro',p:id,sc:rndSc(id,S.sim.sc)};render()},
+ start:()=>{const s=S.sim,p=prof(s.p);S.lastSc[p.id]=s.sc;const list=shuffle([...p.sc[s.sc].k,...shuffle(p.sh).slice(0,6)]).map(t=>({t,ord:shuffle([0,1,2])}));Object.assign(s,{ph:'task',list,i:0,ans:[],com:[],sel:null,conf:false,draft:''});render()},
+ pick:i=>{const s=S.sim;if(s.conf)return;s.sel=+i;document.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arg===String(i)));$('#nextBtn').disabled=false},
+ next:()=>{const s=S.sim;if(s.sel==null)return;if(!s.conf){s.conf=true;draw();const f=$('#fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});return}s.ans.push(s.sel);s.com.push(s.draft||'');s.sel=null;s.conf=false;s.draft='';s.i++;if(s.i>=s.list.length)finish();render()},
+ tab:t=>{S.tab=t;draw()},
+ filter:f=>{S.filter=f;draw()},
+ reg:id=>{if(S.reg.has(id)){S.reg.delete(id);toast('რეგისტრაცია გაუქმდა')}else{S.reg.add(id);toast('დარეგისტრირდი ლექციაზე (დემო)')}draw()},
+ vote:i=>{const q=S.qs[+i];q.me=!q.me;q.v+=q.me?1:-1;draw()},
+ meet:id=>{const m=men(id);modal(`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 style="margin:0">შეხვედრის მოთხოვნა</h3><button class="btn sm" data-act="closeModal" aria-label="დახურვა">${ic('x')}</button></div><p class="mut" style="font-size:15px;margin-top:8px">${m.n} · ${m.r}</p><form data-form="meet"><label class="lb">ფორმატი</label><div class="slots" data-grp="f"><button type="button" data-act="slot" aria-pressed="true">15-წუთიანი ონლაინ საუბარი</button><button type="button" data-act="slot" aria-pressed="false">კლასისთვის ონლაინ შეხვედრა</button></div><label class="lb">სასურველი დრო</label><div class="slots" data-grp="t">${['18 დეკ · 17:00','19 დეკ · 12:00','22 დეკ · 18:00','23 დეკ · 16:30'].map((t,i)=>`<button type="button" data-act="slot" aria-pressed="${i===0}">${t}</button>`).join('')}</div><label class="lb" for="mt">რაზე გინდა საუბარი?</label><textarea id="mt" rows="3" placeholder="მაგ.: მინდა გავიგო, როგორ ემზადებოდით უნივერსიტეტისთვის"></textarea><button class="btn pri" style="margin-top:16px;width:100%">${ic('send')} მოთხოვნის გაგზავნა</button></form>`)},
+ slot:(a,el)=>{el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el))},
+ closeModal:(a,el,e)=>{if(e.target===el||el.tagName==='BUTTON')modal('')},
+ gout:()=>googleSignOut(),
+ gsetup:()=>toast('Google ავტორიზაცია ჯერ არ არის დაკავშირებული')
+};
+const F={
+ ask:f=>{const q=f.querySelector('#askQ');if(!q.value.trim()){toast('ჯერ კითხვა დაწერე');q.focus();return}const m=men(f.querySelector('#askTo').value);q.value='';toast(`კითხვა ანონიმურად გაეგზავნა: ${m.n} (დემო)`)},
+ meet:()=>{modal(`<div style="text-align:center;padding:10px 0"><div class="badge mint" style="margin:0 auto 14px;width:72px;height:72px;border-radius:50%">${ic('check','width:36px;height:36px')}</div><h3>მოთხოვნა მიღებულია</h3><p class="mut">სადემონსტრაციო რეჟიმში შეხვედრა რეალურად არ იგზავნება. სრულ ვერსიაში მენტორი დაგიდასტურებს დროს და შეტყობინებას შენს სივრცეში მიიღებ.</p><button class="btn pri" data-act="closeModal">კარგი</button></div>`)},
+ chat:f=>{const i=f.querySelector('#chatIn'),t=i.value.trim();if(!t)return;S.chat.push({u:'შენ (ანონიმურად)',t,me:1});i.value='';draw();setTimeout(()=>{S.chat.push({u:'ასისტენტი',as:1,t:'მადლობა! თუ ეს კითხვაა მენტორისთვის, დაამატე ის „კითხვების“ ველშიც.'});if(location.hash==='#lecture')draw()},900)},
+ q:f=>{const i=f.querySelector('#qIn'),t=i.value.trim();if(!t)return;S.qs.push({t,v:1,me:1});i.value='';toast('კითხვა დაემატა');draw()}
+};
+
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');
+ if(g){e.preventDefault();go(g.dataset.go);return}
+ const a=e.target.closest('[data-act]');
+ if(a&&A[a.dataset.act])A[a.dataset.act](a.dataset.arg,a,e);
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(F[f.dataset.form])F[f.dataset.form](f)});
+document.addEventListener('input',e=>{if(e.target.id==='why')S.sim.draft=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){modal('');closeMenu()}});
+
+/* landing fills */
+$('#landProfs').innerHTML=PR.map(p=>`<article class="card prof ${p.c} s4"><span class="badge">${ic(p.i)}</span><h3>${p.n}</h3><p>${p.d}</p><strong style="font-size:15px">ერთი დღე სამსახურში:</strong><ul style="font-size:15px">${p.day.map(d=>`<li>${d}</li>`).join('')}</ul><button class="btn pri" data-act="prof" data-arg="${p.id}">სცადე სიმულაცია ${ic('arrow')}</button></article>`).join('');
+$('#landAv').innerHTML=ME.slice(0,5).map(avatar).join('');
+$('#landLect').innerHTML=`<div class="list">${LE.map(l=>`<div class="row" style="flex-wrap:nowrap;gap:12px"><span class="chip" style="flex:none">${l.d} ${l.mo}</span><span style="font-size:15px">${l.t}</span></div>`).join('')}</div>`;
+/* ---------- GOOGLE SIGN-IN (showcase only) ----------
+   Uses Google Identity Services in the browser. Nothing is sent to or stored on any server;
+   the signed-in name and photo are kept only in this browser so a page refresh keeps you signed in. */
+const GOOGLE_CLIENT_ID='279966716475-shjda9noropoce6jrrkhj32lslk0qhla.apps.googleusercontent.com';
+const GKEY='dabneuli_google_user', meEl=$('.top .me'), meOrig=meEl.innerHTML;
+let gUser=null; try{gUser=JSON.parse(localStorage.getItem(GKEY)||'null')}catch(e){}
+const gReady=()=>!!(window.google&&google.accounts&&google.accounts.id);
+const gConfigured=()=>!GOOGLE_CLIENT_ID.startsWith('PASTE_');
+function parseJwt(t){const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')))}
+function onGoogleCredential(res){
+ try{const p=parseJwt(res.credential);gUser={name:p.name||'',given:p.given_name||(p.name||'').split(' ')[0]||'',email:p.email||'',picture:p.picture||''};try{localStorage.setItem(GKEY,JSON.stringify(gUser))}catch(e){}renderGoogle();closeMenu();toast(`გამარჯობა, ${gUser.given}!`)}
+ catch(e){toast('შესვლა ვერ მოხერხდა. სცადე თავიდან.')}
+}
+function googleSignOut(){gUser=null;try{localStorage.removeItem(GKEY)}catch(e){}if(gReady())google.accounts.id.disableAutoSelect();renderGoogle();toast('გამოხვედი ანგარიშიდან')}
+function renderGoogle(){
+ const boxes=[$('#gauth'),$('#gauth2')];
+ if(gUser){
+  meEl.innerHTML=`<span class="avm">${gUser.picture?`<img src="${esc(gUser.picture)}" alt="" referrerpolicy="no-referrer">`:esc((gUser.given||'?')[0])}</span><span>${esc(gUser.given)}</span>`;
+  boxes[0].innerHTML=matchMedia('(min-width:1061px)').matches
+   ?`<button class="btn sm" data-act="gout" aria-label="გასვლა" title="გასვლა" style="padding:0;width:44px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg></button>`
+   :`<button class="btn sm" data-act="gout">გასვლა</button>`;
+  boxes[1].innerHTML=`<div style="font-size:15px"><strong>${esc(gUser.name)}</strong><div class="mut" style="font-size:13px">${esc(gUser.email)}</div></div><button class="btn sm" data-act="gout">გასვლა</button>`;
+  return;
+ }
+ meEl.innerHTML=meOrig;
+ if(!gConfigured()||!gReady()){boxes.forEach(b=>b.innerHTML=`<button class="btn sm" data-act="gsetup">Google-ით შესვლა</button>`);return}
+ const wide=matchMedia('(min-width:1061px)').matches; // where the menu bar is visible, use Google's compact icon button
+ boxes.forEach((b,i)=>{b.innerHTML='';const d=document.createElement('div');b.appendChild(d);google.accounts.id.renderButton(d,!i&&wide?{type:'icon',theme:'outline',size:'large',shape:'circle'}:{type:'standard',theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:'ka',width:i?260:undefined})});
+}
+matchMedia('(min-width:1061px)').addEventListener('change',()=>{if(gUser||(gConfigured()&&gReady()))renderGoogle()});
+(function initGoogle(n){
+ if(!gConfigured()){renderGoogle();return}
+ if(!gReady()){if(n<50)return setTimeout(()=>initGoogle(n+1),200);renderGoogle();return}
+ google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false,ux_mode:'popup'});
+ renderGoogle();
+})(0);
+
+draw();
+}
+</script>
+</body>
+</html>
