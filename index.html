@@ -494,7 +494,7 @@ V.dashboard=()=>{
  const n=Object.keys(S.done).length, rk=ranked(), top=sorted(), recM=ME.filter(m=>m.p===rk[0].id).concat(ME.filter(m=>m.p===rk[1].id)).slice(0,3), next=LE.find(l=>S.reg.has(l.id))||LE[0];
  const avg=n?Math.round(Object.values(S.done).reduce((a,d)=>a+d.s,0)/n):0;
  return `<div class="wrap page"><div class="bento">
- <section class="card yel welcome s8" style="display:flex;flex-direction:column;justify-content:center"><span class="chip" style="align-self:flex-start">10 კლასი · ჩემი სივრცე</span><h1 style="margin:14px 0 10px">გამარჯობა, მარიამ!</h1><p style="font-size:18px;max-width:30em">შენი აღმოჩენების გზა გრძელდება. ${n<3?`დარჩა ${3-n} პროფესია, რომელიც ჯერ არ გამოგიცდია.`:'სამივე პროფესია გამოცდილი გაქვს — შეადარე შედეგები!'}</p><div class="row"><a href="#simulator" data-go="simulator" class="btn pri">${ic('sim')} სიმულატორზე გადასვლა</a><a href="#skills" data-go="skills" class="btn">უნარების პროფილი</a></div></section>
+ <section class="card yel welcome s8" style="display:flex;flex-direction:column;justify-content:center"><span class="chip" style="align-self:flex-start">10 კლასი · ჩემი სივრცე</span><h1 style="margin:14px 0 10px">გამარჯობა${gUser&&gUser.given?", "+esc(gUser.given):""}!</h1><p style="font-size:18px;max-width:30em">შენი აღმოჩენების გზა გრძელდება. ${n<3?`დარჩა ${3-n} პროფესია, რომელიც ჯერ არ გამოგიცდია.`:'სამივე პროფესია გამოცდილი გაქვს — შეადარე შედეგები!'}</p><div class="row"><a href="#simulator" data-go="simulator" class="btn pri">${ic('sim')} სიმულატორზე გადასვლა</a><a href="#skills" data-go="skills" class="btn">უნარების პროფილი</a></div></section>
  <section class="card s4"><h3>შენი პროგრესი</h3><div class="ringbox">${ring(n/3*100,'#B8E5CF',n+'/3')}<div><strong>გამოცდილი პროფესიები</strong><div class="mut" style="font-size:14px">თითოეული სიმულაცია ახლებურად ავსებს შენს რუკას</div></div></div><div class="kv"><span>საშუალო შედეგი</span><b>${avg}%</b><span>ლექციებზე რეგისტრაცია</span><b>${S.reg.size}</b><span>ძლიერი მხარე</span><b>${top[0].n}</b></div></section>
  <section class="card s5"><div class="row" style="justify-content:space-between"><h3 style="margin:0">უნარების რუკა</h3><a href="#skills" data-go="skills" class="btn sm">სრულად ${ic('arrow')}</a></div>${radar(S.skills,{big:false,prev:S.prev})}<div class="row">${top.slice(0,2).map(s=>`<span class="chip mint">${ic('star','width:16px;height:16px')} ${s.n}</span>`).join('')}</div></section>
  <section class="card s7"><h3>შენთვის რეკომენდებული პროფესიები</h3><div class="list">${rk.map(p=>`<div class="li"><span class="badge ${p.c}">${ic(p.i)}</span><div class="grow"><div class="row" style="justify-content:space-between"><strong>${p.n}</strong><span class="mut" style="font-size:14px">${S.done[p.id]?'გამოცდილი · '+S.done[p.id].s+'%':'ჯერ არ გამოგიცდია'}</span></div><div class="row" style="flex-wrap:nowrap;margin-top:6px">${meter(p.m,p.c==='mint'?'m':p.c==='pink'?'p':'')}<b style="min-width:44px;text-align:end">${p.m}%</b></div></div><button class="btn sm" data-act="prof" data-arg="${p.id}" aria-label="${p.n} — სიმულაცია">${ic('arrow')}</button></div>`).join('')}</div><p class="note" style="margin:12px 0 0">შესაბამისობა გამოითვლება შენი უნარების პროფილიდან.</p></section>
@@ -669,16 +669,16 @@ $('#landLect').innerHTML=`<div class="list">${LE.map(l=>`<div class="row" style=
    the signed-in name and photo are kept only in this browser so a page refresh keeps you signed in. */
 const GOOGLE_CLIENT_ID='279966716475-shjda9noropoce6jrrkhj32lslk0qhla.apps.googleusercontent.com';
 const GKEY='dabneuli_google_user', meEl=$('.top .me'), meOrig=meEl.innerHTML;
-let gUser=null; try{gUser=JSON.parse(localStorage.getItem(GKEY)||'null')}catch(e){}
+var gUser=null; try{gUser=JSON.parse(localStorage.getItem(GKEY)||'null')}catch(e){}
 if(!gUser)meEl.style.display='none';
 const gReady=()=>!!(window.google&&google.accounts&&google.accounts.id);
 const gConfigured=()=>!GOOGLE_CLIENT_ID.startsWith('PASTE_');
 function parseJwt(t){const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')))}
 function onGoogleCredential(res){
- try{const p=parseJwt(res.credential);gUser={name:p.name||'',given:p.given_name||(p.name||'').split(' ')[0]||'',email:p.email||'',picture:p.picture||''};try{localStorage.setItem(GKEY,JSON.stringify(gUser))}catch(e){}renderGoogle();closeMenu();toast(`გამარჯობა, ${gUser.given}!`)}
+ try{const p=parseJwt(res.credential);gUser={name:p.name||'',given:p.given_name||(p.name||'').split(' ')[0]||'',email:p.email||'',picture:p.picture||''};try{localStorage.setItem(GKEY,JSON.stringify(gUser))}catch(e){}renderGoogle();draw();closeMenu();toast(`გამარჯობა, ${gUser.given}!`)}
  catch(e){toast('შესვლა ვერ მოხერხდა. სცადე თავიდან.')}
 }
-function googleSignOut(){gUser=null;try{localStorage.removeItem(GKEY)}catch(e){}if(gReady())google.accounts.id.disableAutoSelect();renderGoogle();toast('გამოხვედი ანგარიშიდან')}
+function googleSignOut(){gUser=null;try{localStorage.removeItem(GKEY)}catch(e){}if(gReady())google.accounts.id.disableAutoSelect();renderGoogle();draw();toast('გამოხვედი ანგარიშიდან')}
 function renderGoogle(){
  const boxes=[$('#gauth'),$('#gauth2')];
  if(gUser){
