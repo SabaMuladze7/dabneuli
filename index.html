@@ -446,9 +446,9 @@ function localEval(t,txt){const low=txt.toLowerCase(),hits=t.kw.filter(k=>low.in
  const fb=score===2?'კარგი, დასაბუთებული პასუხია: ითვალისწინებ იმას, რაც ამ სიტუაციაში ყველაზე მნიშვნელოვანია.':score===1?'სწორი მიმართულებით ფიქრობ, მაგრამ პასუხი უფრო კონკრეტული შეიძლება იყოს: დაწერე, რას გააკეთებდი ნაბიჯ-ნაბიჯ და რატომ.':'პასუხი ძალიან მოკლეა ან დავალებას ნაკლებად ეხება. სცადე, დაწერო, რას გააკეთებდი და რატომ.';
  return{score,code:scaleCode(t.g,score),fb,ai:0}}
 async function evalOpen(p,ctx,t,txt){
- if(AI_URL){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profession:p.n,context:ctx,question:t.q,hint:t.h,answer:txt,model:AI_MODEL}),signal:c.signal});clearTimeout(tm);
-  if(r.ok){const d=await r.json();if([0,1,2].includes(d.score)&&typeof d.feedback==='string'){const code=d.score?(Object.entries(d.skills||{}).map(([k,v])=>KEYR[k]+v).join('')||scaleCode(t.g,d.score)):'';return{score:d.score,code,fb:d.feedback,ai:1}}}}catch(e){}}
+ if(AI_URL){for(const model of [AI_MODEL,'@cf/meta/llama-3.3-70b-instruct-fp8-fast']){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profession:p.n,context:ctx,question:t.q,hint:t.h,answer:txt,model}),signal:c.signal});clearTimeout(tm);
+  if(r.ok){const d=await r.json();if([0,1,2].includes(d.score)&&typeof d.feedback==='string'&&d.feedback.trim()&&!/[Ѐ-ӿ぀-ヿ㐀-鿿가-힯]/.test(d.feedback)){const code=d.score?(Object.entries(d.skills||{}).map(([k,v])=>KEYR[k]+v).join('')||scaleCode(t.g,d.score)):'';return{score:d.score,code,fb:d.feedback,ai:1}}}}catch(e){}}}
  return localEval(t,txt)}
 const AO=(s,j)=>s.list[j].open?s.ans[j]:s.list[j].t.o[s.ans[j]];
 
