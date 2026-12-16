@@ -77,7 +77,6 @@ async function askClaude(key, user) {
     body: JSON.stringify({
       model: CLAUDE_MODEL,
       max_tokens: 500,
-      temperature: 0.2,
       system: SYSTEM,
       messages: [{ role: 'user', content: user }],
     }),
