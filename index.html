@@ -558,7 +558,7 @@ V.simulator=()=>{
  /* result */
  const r=s.res;
  return `<div class="wrap page res"><div class="bento">
- <section class="card ${p.c} s8" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div style="width:130px;flex:none">${ring(r.score,'#282828')}</div><div style="flex:1 1 260px"><span class="chip">${p.n} · ${sc.t}</span><h1 style="margin:12px 0 8px">${r.score>=80?'შესანიშნავი გამოცდილება!':r.score>=50?'კარგი დასაწყისია!':'ყოველი ცდა გასწავლის!'}</h1><p style="margin:0">${r.n}-დან ${r.best} დავალებაში საუკეთესო გადაწყვეტილება მიიღე. ${r.score>=80?'შენი აზროვნების სტილი ამ პროფესიას ძალიან შეესაბამება.':r.score>=50?'ბევრი რამ სწორად გააკეთე, ზოგან კი სხვა გზაც არსებობდა.':'სცადე სხვა სცენარი ან სხვა პროფესია და შეადარე შედეგები.'}</p></div></section>
+ <section class="card ${p.c} s8" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div style="width:130px;flex:none">${ring(r.score,'#282828')}</div><div style="flex:1 1 260px"><span class="chip">${p.n} · ${sc.t}</span><h1 style="margin:12px 0 8px">${r.score>=80?'შესანიშნავი გამოცდილება!':r.score>=50?'კარგი დასაწყისია!':'ყოველი ცდა გასწავლის!'}</h1><p style="margin:0">${r.n}-დან ${r.best} დავალებაში საუკეთესო გადაწყვეტილება მიიღე${r.part?`, ${r.part}-ში კი ნაწილობრივ სწორი`:''}. ${r.score>=80?'შენი აზროვნების სტილი ამ პროფესიას ძალიან შეესაბამება.':r.score>=50?'ბევრი რამ სწორად გააკეთე, ზოგან კი სხვა გზაც არსებობდა.':'სცადე სხვა სცენარი ან სხვა პროფესია და შეადარე შედეგები.'}</p></div></section>
  <section class="card s4"><h3>გამოვლენილი უნარები</h3><div class="list">${r.gain.map(([k,v])=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${skn(k)}</span><span class="delta">+${v}</span></div>`).join('')}</div><a href="#skills" data-go="skills" class="btn sm y" style="margin-top:16px">${ic('skill')} პროფილში ნახვა</a></section>
  <section class="card mint s6"><h3>${ic('check')} რა გამოვიდა კარგად</h3><ul>${r.good.map(t=>`<li>${t}</li>`).join('')||'<li>შენ ბოლომდე გაიარე სიმულაცია — ეს უკვე პირველი ნაბიჯია.</li>'}</ul></section>
  <section class="card yel s6"><h3>${ic('bulb')} რა შეიძლებოდა სხვაგვარად</h3><ul>${r.imp.map(t=>`<li>${t}</li>`).join('')||'<li>ყველა დავალებაში საუკეთესო გზა აირჩიე. სცადე სხვა სცენარიც!</li>'}</ul></section>
@@ -635,14 +635,14 @@ function closeMenu(){$('#drawer').classList.remove('open')}
 function modal(html){$('#modalRoot').innerHTML=html?`<div class="modal" data-act="closeModal"><div class="card" role="dialog" aria-modal="true">${html}</div></div>`:''}
 
 function finish(){
- const s=S.sim,p=prof(s.p),gain={},good=[],imp=[];let q=0,best=0;
- s.list.forEach((it,i)=>{const o=AO(s,i);q+=o[1];if(o[1]===2){best++;good.push(o[3])}else imp.push(o[3]);gains(o[2]).forEach(([k,v])=>gain[k]=(gain[k]||0)+v)});
+ const s=S.sim,p=prof(s.p),gain={},good=[],imp=[];let q=0,best=0,part=0;
+ s.list.forEach((it,i)=>{const o=AO(s,i);q+=o[1];if(o[1]===1)part++;if(o[1]===2){best++;good.push(o[3])}else imp.push(o[3]);gains(o[2]).forEach(([k,v])=>gain[k]=(gain[k]||0)+v)});
  S.prev={...S.skills};
  const g=Object.entries(gain).map(([k,v])=>[k,Math.ceil(v/2)]).sort((a,b)=>b[1]-a[1]);
  g.forEach(([k,v])=>S.skills[k]=Math.min(100,S.skills[k]+v));
  const score=Math.round(q/(2*s.list.length)*100);
  S.done[p.id]={s:score,w:'ახლახან'};
- s.res={score,best,n:s.list.length,good:shuffle([...new Set(good)]).slice(0,3),imp:shuffle([...new Set(imp)]).slice(0,3),gain:g};
+ s.res={score,best,part,n:s.list.length,good:shuffle([...new Set(good)]).slice(0,3),imp:shuffle([...new Set(imp)]).slice(0,3),gain:g};
  s.ph='result';
 }
 
