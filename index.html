@@ -455,8 +455,8 @@ async function evalOpen(p,ctx,t,txt){
 async function evalWhy(p,ctx,t,choice,best,why){
  if(!AI_URL)return null;
  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profession:p.n,context:ctx,question:t.q,hint:'საუკეთესო ვარიანტი: '+best,answer:'არჩეული პასუხი: '+choice+'\nდასაბუთება: '+why,model:AI_MODEL}),signal:c.signal});clearTimeout(tm);
-  if(r.ok){const d=await r.json();if(typeof d.feedback==='string'&&d.feedback.trim()&&!/[Ѐ-ӿ぀-ヿ㐀-鿿가-힯]/.test(d.feedback))return d.feedback.trim()}}catch(e){}
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'why',profession:p.n,context:ctx,question:t.q,hint:'საუკეთესო ვარიანტი: '+best,choice,answer:why}),signal:c.signal});clearTimeout(tm);
+  if(r.ok){const d=await r.json();if(typeof d.relevant==='boolean'&&typeof d.feedback==='string'&&d.feedback.trim()&&!/[Ѐ-ӿ぀-ヿ㐀-鿿가-힯]/.test(d.feedback))return{ok:d.relevant,fb:d.feedback.trim()}}}catch(e){}
  return null}
 const AO=(s,j)=>s.list[j].open?s.ans[j]:s.list[j].t.o[s.ans[j]];
 
@@ -559,7 +559,7 @@ V.simulator=()=>{
   <section class="card s5"><h3>რას იზამ?</h3><div class="choices" role="group" aria-label="პასუხის ვარიანტები">${it.ord.map((oi,k)=>`<button class="choice${s.conf&&oi===best&&s.sel!==best?' best':''}" data-act="pick" data-arg="${oi}" aria-pressed="${s.sel===oi}" ${s.conf?'disabled':''}><span class="k">${s.conf&&oi===best?ic('check','width:18px;height:18px'):'აბგ'[k]}</span><span>${t.o[oi][0]}</span></button>`).join('')}</div>
   ${ch?`<div class="fb ${fbHead[0]}" id="fb" role="status"><strong>${fbHead[1]}</strong><div>${ch[3]}</div>${ch[1]<2?`<div style="margin-top:6px;font-size:14px"><strong>უკეთესი ვარიანტი:</strong> ${t.o[best][0]}</div>`:''}<div class="row" style="margin-top:8px">${gains(ch[2]).map(([k,v])=>`<span class="chip" style="font-size:12px">${skn(k)} +${v}</span>`).join('')}</div></div>`:''}
   <label class="lb" for="why">რატომ აირჩიე ეს გზა? <span class="mut" style="font-weight:500">(არასავალდებულო)</span></label><textarea id="why" rows="2" placeholder="მოკლედ დაწერე შენი აზრი…" ${s.conf?'disabled':''}>${esc(s.draft||'')}</textarea>
-  ${s.busy?`<div class="fb" role="status"><strong>AI კითხულობს შენს დასაბუთებას…</strong></div>`:s.wev?`<div class="fb" id="fbw" role="status"><strong>AI შენს დასაბუთებაზე</strong><div>${esc(s.wev)}</div></div>`:''}
+  ${s.busy?`<div class="fb" role="status"><strong>AI კითხულობს შენს დასაბუთებას…</strong></div>`:s.wev?`<div class="fb" id="fbw" role="status"><strong>${s.wev.ok?'AI შენს დასაბუთებაზე':'დასაბუთება ვერ გავიგეთ'}</strong><div>${esc(s.wev.fb)}</div></div>`:''}
   <button class="btn pri" id="nextBtn" data-act="next" style="margin-top:16px;width:100%" ${s.sel==null||s.busy?'disabled':''}>${!s.conf?'პასუხის დადასტურება':s.i<N-1?'შემდეგი დავალება':'დასრულება და შედეგი'} ${ic('arrow')}</button></section></div></div>`}`;
  }
  /* result */
