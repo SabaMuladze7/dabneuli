@@ -27,6 +27,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 @media(max-width:980px){.bento{grid-template-columns:repeat(6,minmax(0,1fr))}.s3{grid-column:span 3}.s4,.s5,.s6,.s7,.s8{grid-column:1/-1}.t3{grid-column:span 3}}
 @media(max-width:620px){.bento>*{grid-column:1/-1!important}.card{padding:20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -113,6 +114,7 @@ body{padding-bottom:92px}}
 <style>
 .hero{padding:34px 0 20px}
 .hero h1{font-size:clamp(40px,6vw,74px);line-height:1.04;font-weight:900;margin:14px 0 18px}
+.herocard{container-type:inline-size}.hero h1{font-size:clamp(18px,9.5cqi,74px)}
 .hero .lead{font-size:clamp(17px,1.6vw,19px);max-width:34em}
 .herocard{display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,4vw,48px)}
 .illo{padding:0;overflow:hidden;display:flex;align-items:center;min-height:360px}
@@ -135,7 +137,7 @@ body{padding-bottom:92px}}
 @media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.steps{grid-template-columns:1fr}}
 .avrow{display:flex}.avrow svg{width:72px;height:72px;margin-inline-end:-14px;border-radius:50%;border:2px solid var(--ch);background:#fff}
 .final{background:var(--ch);color:#FFF9EF;border-color:var(--ch);text-align:center;padding:clamp(36px,6vw,72px) 24px}
-.final h2{font-size:clamp(32px,5vw,56px);color:var(--yel)}
+.final{container-type:inline-size}.final h2{font-size:clamp(18px,9cqi,56px);color:var(--yel)}
 .final .btn{border-color:#FFF9EF;box-shadow:3px 3px 0 #FFF9EF}
 footer{margin-top:56px;border-top:2px solid var(--line);padding:30px 0}
 .foot{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
@@ -145,7 +147,7 @@ footer{margin-top:56px;border-top:2px solid var(--line);padding:30px 0}
 <section class="hero"><div class="wrap bento">
   <div class="card herocard s7">
     <span class="chip" style="align-self:flex-start">9–12 კლასის მოსწავლეებისთვის</span>
-    <h1>„დაიკარგე, რათა იპოვო“</h1>
+    <h1>„დაბნეულობიდან შენს გზამდე“</h1>
     <p class="lead">„დაბნეული“ პროფესიის არჩევაში გეხმარება: ჯერ სიმულაციაში გამოცდი პროფესიას, შემდეგ ნახავ საკუთარ ძლიერ მხარეებს და ბოლოს რეალურ პროფესიონალს დაუსვამ კითხვებს.</p>
     <div class="row"><a href="#dashboard" data-go="dashboard" class="btn pri">დაიწყე აღმოჩენა <svg class="ic"><use href="#i-arrow"/></svg></a><button class="btn" data-act="scroll" data-arg="how">როგორ მუშაობს</button></div>
   </div>
@@ -206,11 +208,11 @@ footer{margin-top:56px;border-top:2px solid var(--line);padding:30px 0}
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="card final"><h2>„დაიკარგე, რათა იპოვო“</h2><p style="font-size:18px;max-width:30em;margin:0 auto 26px">ერთი სიმულაცია — 10 მოკლე დავალება, დაახლოებით 10 წუთი. აღმოაჩინე, რომელი პროფესია გიხდება.</p><a href="#simulator" data-go="simulator" class="btn y">დაიწყე აღმოჩენა <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+  <div class="card final"><h2>„დაბნეულობიდან შენს გზამდე“</h2><p style="font-size:18px;max-width:30em;margin:0 auto 26px">ერთი სიმულაცია — 10 მოკლე დავალება, დაახლოებით 10 წუთი. აღმოაჩინე, რომელი პროფესია გიხდება.</p><a href="#simulator" data-go="simulator" class="btn y">დაიწყე აღმოჩენა <svg class="ic"><use href="#i-arrow"/></svg></a></div>
 </div></section>
 
 <footer><div class="wrap foot">
-  <div><div class="logo" style="font-size:20px">დაბნეული</div><div class="mut">დაიკარგე, რათა იპოვო</div></div>
+  <div><div class="logo" style="font-size:20px">დაბნეული</div><div class="mut">დაბნეულობიდან შენს გზამდე</div></div>
   <nav><a href="#simulator" data-go="simulator">სიმულატორი</a><a href="#skills" data-go="skills">უნარების პროფილი</a><a href="#mentors" data-go="mentors">მენტორები</a><a href="#dashboard" data-go="dashboard">ჩემი სივრცე</a></nav>
 </div></footer>
 </main>
