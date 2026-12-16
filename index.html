@@ -594,7 +594,7 @@ V.skills=()=>{
 
 V.mentors=()=>{
  const f=S.filter, list=ME.filter(m=>f==='all'||m.p===f);
- return `<div class="wrap page"><div class="ph"><div><h1>პროფესიონალი მენტორები</h1><p class="mut">გაიცანი სპეციალისტები, დაუსვი ანონიმური კითხვა და დარეგისტრირდი ჯგუფურ ონლაინ ლექციაზე.</p><p class="note" style="margin-top:6px">პროტოტიპში მენტორების პროფილები და ლექციები სადემონსტრაციოა.</p></div></div>
+ return `<div class="wrap page"><div class="ph"><div><h1>პროფესიონალი მენტორები</h1><p class="mut">გაიცანი სპეციალისტები, დაუსვი ანონიმური კითხვა და დარეგისტრირდი ჯგუფურ ონლაინ ლექციაზე.</p></div></div>
  <div class="filters" role="group" aria-label="ფილტრი">${[['all','ყველა'],...PR.map(p=>[p.id,p.n])].map(([k,l])=>`<button data-act="filter" data-arg="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
  <div class="mgrid">${list.map(mentorCard).join('')}</div>
  <div class="bento" style="margin-top:36px"><section class="card s7"><h2 style="font-size:28px">${ic('cal','width:28px;height:28px;vertical-align:-4px')} ლექციების განრიგი</h2><div class="list">${LE.map(lectRow).join('')}</div></section>
