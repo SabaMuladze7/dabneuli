@@ -76,7 +76,7 @@ async function askClaude(key, user) {
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: CLAUDE_MODEL,
-      max_tokens: 500,
+      max_tokens: 1500,
       system: SYSTEM,
       messages: [{ role: 'user', content: user }],
     }),
@@ -85,7 +85,7 @@ async function askClaude(key, user) {
   const d = await r.json();
   const text = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
   const res = parseResult(text);
-  if (!res) throw new Error('bad output: ' + text.slice(0, 200));
+  if (!res) throw new Error(`bad output (${d.stop_reason}, ${d.usage?.output_tokens} tok): ` + text.slice(0, 200));
   return res;
 }
 
