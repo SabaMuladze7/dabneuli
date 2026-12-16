@@ -123,7 +123,7 @@ export async function onRequestPost({ request, env }) {
   try { body = JSON.parse(raw); } catch { return json({ error: 'bad json' }, 400, h); }
 
   const answer = String(body.answer || '').trim().slice(0, MAX_ANSWER);
-  if (answer.length < 3) return json({ score: 0, skills: {}, feedback: 'დაწერე, რას გააკეთებდი და რატომ — ასე შეგაფასებ.' }, 200, h);
+  if (body.mode !== 'why' && answer.length < 3) return json({ score: 0, skills: {}, feedback: 'დაწერე, რას გააკეთებდი და რატომ — ასე შეგაფასებ.' }, 200, h);
   if (await overLimit(request)) return json({ error: 'rate limited' }, 429, h);
 
   const user = `პროფესია: ${String(body.profession || '').slice(0, 60)}
@@ -134,6 +134,7 @@ export async function onRequestPost({ request, env }) {
 """${answer}"""`;
 
   if (body.mode === 'why') {
+    if (!answer) return json({ relevant: false, feedback: '' }, 200, h);
     if (!env.ANTHROPIC_API_KEY) return json({ error: 'ai unavailable' }, 503, h);
     const why = `პროფესია: ${String(body.profession || '').slice(0, 60)}
 სცენარი: ${String(body.context || '').slice(0, 600)}
