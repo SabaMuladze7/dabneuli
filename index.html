@@ -456,7 +456,7 @@ async function evalWhy(p,ctx,t,choice,best,why){
  if(!AI_URL)return null;
  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
   const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'why',profession:p.n,context:ctx,question:t.q,hint:'საუკეთესო ვარიანტი: '+best,choice,answer:why}),signal:c.signal});clearTimeout(tm);
-  if(r.ok){const d=await r.json();if(typeof d.relevant==='boolean'&&typeof d.feedback==='string'&&d.feedback.trim()&&!/[Ѐ-ӿ぀-ヿ㐀-鿿가-힯]/.test(d.feedback))return{ok:d.relevant,fb:d.feedback.trim()}}}catch(e){}
+  if(r.ok){const d=await r.json();if(typeof d.relevant==='boolean'&&typeof d.feedback==='string'&&d.feedback.trim()&&!/[Ѐ-ӿ぀-ヿ㐀-鿿가-힯]/.test(d.feedback))return d.relevant?{ok:true,fb:d.feedback.trim()}:{ok:false,fb:'მოკლედ ახსენი, რატომ აირჩიე ეს ვარიანტი.'}}}catch(e){}
  return null}
 const AO=(s,j)=>s.list[j].open?s.ans[j]:s.list[j].t.o[s.ans[j]];
 
