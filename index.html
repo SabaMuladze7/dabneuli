@@ -452,6 +452,12 @@ async function evalOpen(p,ctx,t,txt){
   const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profession:p.n,context:ctx,question:t.q,hint:t.h,answer:txt,model}),signal:c.signal});clearTimeout(tm);
   if(r.ok){const d=await r.json();if([0,1,2].includes(d.score)&&typeof d.feedback==='string'&&d.feedback.trim()&&!/[Ѐ-ӿ぀-ヿ㐀-鿿가-힯]/.test(d.feedback)){const code=d.score?(Object.entries(d.skills||{}).map(([k,v])=>KEYR[k]+v).join('')||scaleCode(t.g,d.score)):'';return{score:d.score,code,fb:d.feedback,ai:1}}}}catch(e){}}}
  return localEval(t,txt)}
+async function evalWhy(p,ctx,t,choice,best,why){
+ if(!AI_URL)return null;
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profession:p.n,context:ctx,question:t.q,hint:'საუკეთესო ვარიანტი: '+best,answer:'არჩეული პასუხი: '+choice+'\nდასაბუთება: '+why,model:AI_MODEL}),signal:c.signal});clearTimeout(tm);
+  if(r.ok){const d=await r.json();if(typeof d.feedback==='string'&&d.feedback.trim()&&!/[Ѐ-ӿ぀-ヿ㐀-鿿가-힯]/.test(d.feedback))return d.feedback.trim()}}catch(e){}
+ return null}
 const AO=(s,j)=>s.list[j].open?s.ans[j]:s.list[j].t.o[s.ans[j]];
 
 
@@ -552,8 +558,9 @@ V.simulator=()=>{
   <button class="btn pri" id="nextBtn" data-act="next" style="margin-top:16px;width:100%" ${!s.conf&&(s.busy||(s.draft||'').trim().length<10)?'disabled':''}>${!s.conf?(s.busy?'ვაფასებთ…':'პასუხის გაგზავნა'):s.i<N-1?'შემდეგი დავალება':'დასრულება და შედეგი'} ${ic('arrow')}</button></section></div></div>`:`
   <section class="card s5"><h3>რას იზამ?</h3><div class="choices" role="group" aria-label="პასუხის ვარიანტები">${it.ord.map((oi,k)=>`<button class="choice${s.conf&&oi===best&&s.sel!==best?' best':''}" data-act="pick" data-arg="${oi}" aria-pressed="${s.sel===oi}" ${s.conf?'disabled':''}><span class="k">${s.conf&&oi===best?ic('check','width:18px;height:18px'):'აბგ'[k]}</span><span>${t.o[oi][0]}</span></button>`).join('')}</div>
   ${ch?`<div class="fb ${fbHead[0]}" id="fb" role="status"><strong>${fbHead[1]}</strong><div>${ch[3]}</div>${ch[1]<2?`<div style="margin-top:6px;font-size:14px"><strong>უკეთესი ვარიანტი:</strong> ${t.o[best][0]}</div>`:''}<div class="row" style="margin-top:8px">${gains(ch[2]).map(([k,v])=>`<span class="chip" style="font-size:12px">${skn(k)} +${v}</span>`).join('')}</div></div>`:''}
-  <label class="lb" for="why">რატომ აირჩიე ეს გზა? <span class="mut" style="font-weight:500">(არასავალდებულო)</span></label><textarea id="why" rows="2" placeholder="მოკლედ დაწერე შენი აზრი…">${esc(s.draft||'')}</textarea>
-  <button class="btn pri" id="nextBtn" data-act="next" style="margin-top:16px;width:100%" ${s.sel==null?'disabled':''}>${!s.conf?'პასუხის დადასტურება':s.i<N-1?'შემდეგი დავალება':'დასრულება და შედეგი'} ${ic('arrow')}</button></section></div></div>`}`;
+  <label class="lb" for="why">რატომ აირჩიე ეს გზა? <span class="mut" style="font-weight:500">(არასავალდებულო — დაწერე და AI შეგიფასებს)</span></label><textarea id="why" rows="2" placeholder="მოკლედ დაწერე შენი აზრი…" ${s.conf?'disabled':''}>${esc(s.draft||'')}</textarea>
+  ${s.busy?`<div class="fb" role="status"><strong>AI კითხულობს შენს დასაბუთებას…</strong></div>`:s.wev?`<div class="fb" id="fbw" role="status"><strong>AI შენს დასაბუთებაზე</strong><div>${esc(s.wev)}</div></div>`:''}
+  <button class="btn pri" id="nextBtn" data-act="next" style="margin-top:16px;width:100%" ${s.sel==null||s.busy?'disabled':''}>${!s.conf?'პასუხის დადასტურება':s.i<N-1?'შემდეგი დავალება':'დასრულება და შედეგი'} ${ic('arrow')}</button></section></div></div>`}`;
  }
  /* result */
  const r=s.res;
@@ -657,7 +664,7 @@ const A={
  again:()=>{const id=S.sim.p;S.sim={ph:'intro',p:id,sc:rndSc(id,S.sim.sc)};render()},
  start:()=>{const s=S.sim,p=prof(s.p),o=OPEN[p.id];S.lastSc[p.id]=s.sc;const kS=new Set(p.sc[s.sc].k),oS=new Set(o.sc[s.sc]);const mc=shuffle([...shuffle(p.sc[s.sc].k).slice(0,2),...shuffle(p.sh).slice(0,3)]).map(t=>({t,ord:shuffle([0,1,2]),sc:kS.has(t)}));const op=shuffle([...o.sc[s.sc],...shuffle(o.sh).slice(0,3)]).map(t=>({t,open:1,sc:oS.has(t)}));const list=mc.flatMap((m,i)=>[m,op[i]]);Object.assign(s,{ph:'task',list,i:0,ans:[],com:[],sel:null,conf:false,draft:'',busy:false,ev:null});render()},
  pick:i=>{const s=S.sim;if(s.conf)return;s.sel=+i;document.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',b.dataset.arg===String(i)));$('#nextBtn').disabled=false},
- next:()=>{const s=S.sim,it=s.list[s.i];if(it.open){if(!s.conf){const txt=(s.draft||'').trim();if(txt.length<10||s.busy)return;s.busy=true;draw();const p=prof(s.p);evalOpen(p,it.sc?p.sc[s.sc].x:'',it.t,txt).then(ev=>{if(S.sim!==s||s.list[s.i]!==it)return;s.ev=ev;s.busy=false;s.conf=true;draw();const f=$('#fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})});return}s.ans.push([s.draft.trim(),s.ev.score,s.ev.code,s.ev.fb]);s.com.push('');s.ev=null;s.conf=false;s.draft='';s.i++;if(s.i>=s.list.length)finish();render();return}if(s.sel==null)return;if(!s.conf){s.conf=true;draw();const f=$('#fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});return}s.ans.push(s.sel);s.com.push(s.draft||'');s.sel=null;s.conf=false;s.draft='';s.i++;if(s.i>=s.list.length)finish();render()},
+ next:()=>{const s=S.sim,it=s.list[s.i];if(it.open){if(!s.conf){const txt=(s.draft||'').trim();if(txt.length<10||s.busy)return;s.busy=true;draw();const p=prof(s.p);evalOpen(p,it.sc?p.sc[s.sc].x:'',it.t,txt).then(ev=>{if(S.sim!==s||s.list[s.i]!==it)return;s.ev=ev;s.busy=false;s.conf=true;draw();const f=$('#fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})});return}s.ans.push([s.draft.trim(),s.ev.score,s.ev.code,s.ev.fb]);s.com.push('');s.ev=null;s.conf=false;s.draft='';s.i++;if(s.i>=s.list.length)finish();render();return}if(s.sel==null||s.busy)return;if(!s.conf){s.conf=true;s.wev=null;const why=(s.draft||'').trim();if(why.length>=10&&AI_URL){s.busy=true;const p=prof(s.p),t=it.t,bi=t.o.findIndex(o=>o[1]===2);evalWhy(p,it.sc?p.sc[s.sc].x:'',t,t.o[s.sel][0],t.o[bi][0],why).then(fb=>{if(S.sim!==s||s.list[s.i]!==it)return;s.busy=false;s.wev=fb;draw();const w=$('#fbw');if(w)w.scrollIntoView({block:'nearest',behavior:'smooth'})})}draw();const f=$('#fb');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});return}s.ans.push(s.sel);s.com.push(s.draft||'');s.sel=null;s.conf=false;s.draft='';s.wev=null;s.i++;if(s.i>=s.list.length)finish();render()},
  tab:t=>{S.tab=t;draw()},
  filter:f=>{S.filter=f;draw()},
  reg:id=>{if(S.reg.has(id)){S.reg.delete(id);toast('რეგისტრაცია გაუქმდა')}else{S.reg.add(id);toast('დარეგისტრირდი ლექციაზე (დემო)')}draw()},
