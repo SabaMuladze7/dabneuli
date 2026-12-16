@@ -35,6 +35,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .gauth{display:flex;align-items:center;gap:8px;min-height:44px}
 .gauth2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0 10px;border-bottom:2px dashed var(--soft)}
 .gauth2:empty,.gauth:empty{display:none}
+.gauth iframe,.gauth2 iframe{color-scheme:light}
 .me .avm img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .me .avm{overflow:hidden}
 @media(max-width:560px){.top .gauth{display:none}}
@@ -708,6 +709,8 @@ function onGoogleCredential(res){
  catch(e){toast('შესვლა ვერ მოხერხდა. სცადე თავიდან.')}
 }
 function googleSignOut(){gUser=null;try{localStorage.removeItem(GKEY)}catch(e){}if(gReady())google.accounts.id.disableAutoSelect();renderGoogle();draw();toast('გამოხვედი ანგარიშიდან')}
+const darkMQ=matchMedia('(prefers-color-scheme: dark)'),gTheme=()=>darkMQ.matches?'filled_black':'outline';
+darkMQ.addEventListener('change',()=>{if(!gUser&&gConfigured()&&gReady())renderGoogle()});
 function renderGoogle(){
  const boxes=[$('#gauth'),$('#gauth2')];
  if(gUser){
@@ -722,7 +725,7 @@ function renderGoogle(){
  meEl.innerHTML=meOrig; meEl.style.display='none';
  if(!gConfigured()||!gReady()){boxes.forEach(b=>b.innerHTML=`<button class="btn sm" data-act="gsetup">Google-ით შესვლა</button>`);return}
  const wide=matchMedia('(min-width:1061px)').matches; // where the menu bar is visible, use Google's compact icon button
- boxes.forEach((b,i)=>{b.innerHTML='';const d=document.createElement('div');b.appendChild(d);google.accounts.id.renderButton(d,!i&&wide?{type:'icon',theme:'outline',size:'large',shape:'circle'}:{type:'standard',theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:'ka',width:i?260:undefined})});
+ boxes.forEach((b,i)=>{b.innerHTML='';const d=document.createElement('div');b.appendChild(d);google.accounts.id.renderButton(d,!i&&wide?{type:'icon',theme:gTheme(),size:'large',shape:'circle'}:{type:'standard',theme:gTheme(),size:'large',shape:'pill',text:'signin_with',locale:'ka',width:i?260:undefined})});
 }
 matchMedia('(min-width:1061px)').addEventListener('change',()=>{if(gUser||(gConfigured()&&gReady()))renderGoogle()});
 (function initGoogle(n){
