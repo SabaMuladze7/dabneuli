@@ -535,7 +535,7 @@ V.dashboard=()=>{
 
 V.simulator=()=>{
  const s=S.sim;
- if(s.ph==='select')return `<div class="wrap page"><div class="ph"><div><h1>AI კარიერის სიმულატორი</h1><p class="mut">აირჩიე პროფესია და გაიარე 10 მოკლე დავალება: ხუთში პასუხს აირჩევ, ხუთში კი საკუთარი სიტყვებით დაწერ. ყოველ პროფესიას სამი სცენარი აქვს, დავალებები კი ყოველ ჯერზე სხვა თანმიმდევრობით მოდის.</p></div></div>
+ if(s.ph==='select')return `<div class="wrap page"><div class="ph"><div><h1>AI კარიერის სიმულატორი</h1><p class="mut">აირჩიე პროფესია და შეასრულე 10 დავალება: 5 არჩევითი და 5 ღია პასუხით. თითო პროფესიას სამი სცენარი აქვს, დავალებების თანმიმდევრობა კი ყოველ ჯერზე იცვლება.</p></div></div>
  <div class="bento">${PR.map(p=>`<article class="card pc ${p.c} s4"><span class="badge">${ic(p.i)}</span><div class="row" style="justify-content:space-between"><h3 style="margin:0">${p.n}</h3>${S.done[p.id]?`<span class="chip">${ic('check','width:16px;height:16px')} ${S.done[p.id].s}%</span>`:''}</div><p style="margin-top:10px">${p.d}</p><div class="row" style="margin-bottom:16px"><span class="chip">3 სცენარი</span><span class="chip">10 დავალება</span><span class="chip">~10 წუთი</span></div><button class="btn pri" data-act="prof" data-arg="${p.id}">${S.done[p.id]?'ხელახლა ცდა':'არჩევა'} ${ic('arrow')}</button></article>`).join('')}</div>
  </div>`;
  const p=prof(s.p), sc=p.sc[s.sc];
