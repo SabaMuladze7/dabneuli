@@ -633,6 +633,8 @@ function draw(){
 }
 function render(){draw();window.scrollTo(0,0);fitIllo()}
 function go(h){closeMenu();modal(''); if(location.hash.slice(1)===h)render(); else location.hash=h}
+// ?demo — ready-made results for presenting the skills profile without running a full simulation
+if(new URLSearchParams(location.search).has('demo'))Object.assign(S,{prev:{crit:62,crea:54,emo:52,logic:68,comm:55},skills:{crit:68,crea:61,emo:56,logic:74,comm:66},done:{prog:{s:78,w:'გუშინ'},mkt:{s:65,w:'ახლახან'}},lastSc:{prog:0,mkt:1}});
 window.addEventListener('hashchange',()=>{modal('');closeMenu();render()});
 
 let tt; function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
